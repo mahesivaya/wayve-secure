@@ -1,0 +1,51 @@
+---
+title: "Slide 2 — Feature Map"
+---
+flowchart LR
+    HUB([Home / Layout<br/>Authenticated user]):::start --> PICK{Pick a<br/>feature}:::decision
+
+    PICK -- Email --> EM[emails/Emails.tsx<br/>SendEmail.tsx]:::process
+    EM --> EM_FLOW{Gmail<br/>connected?}:::decision
+    EM_FLOW -- No --> EM_OAUTH[/gmail/login - Google consent<br/>then /oauth/callback/]:::process
+    EM_OAUTH --> EM_API
+    EM_FLOW -- Yes --> EM_API[REST /api/emails · /send · /me<br/>email/handler.rs]:::process
+
+    PICK -- Chat --> CH[chat/Chat.tsx<br/>+ crypto/crypto.ts E2E]:::process
+    CH --> WS_CHAT[WS /ws/chat<br/>chat/handler.rs::chat_ws]:::process
+
+    PICK -- Call --> CL[call/Call.tsx]:::process
+    CL --> WS_CALL[WS /ws/call<br/>call/handler.rs::call_ws<br/>WebRTC signaling]:::process
+
+    PICK -- Meeting --> SC[scheduler/Scheduler.tsx<br/>SchedulerService.tsx]:::process
+    SC --> SC_API[REST /api/meetings CRUD<br/>scheduler/handler.rs]:::process
+    SC_API --> PROV{Provider?}:::decision
+    PROV -- Google --> GCAL[scheduler/google_calendar.rs]:::process
+    PROV -- Zoom --> ZM[scheduler/zoom.rs]:::process
+    GCAL --> NOTIFY[send_meeting_emails<br/>via Gmail API]:::process
+    ZM --> NOTIFY
+
+    PICK -- Drive --> DR[drive/DriveBox.tsx]:::process
+    DR --> DR_API[REST /api/files · /files/upload<br/>drive/handler.rs]:::process
+
+    PICK -- Notes --> NT[notes/Notes.tsx · Note.tsx]:::process
+    NT --> NT_API[REST /api/notes CRUD<br/>notes/handler.rs]:::process
+
+    PICK -- AI --> AI[aichat/AIChat.tsx]:::process
+    AI --> AI_API[POST /api/ai/chat<br/>ai/handler.rs]:::process
+
+    PICK -- Profile --> PF[profile/Profile.tsx<br/>profile/Settings.tsx]:::process
+    PF --> PF_API[REST /api/profile · /accounts · /users<br/>routes/user.rs · account.rs]:::process
+
+    EM_API --> NEXT([Goes to backend<br/>see next slide]):::endgood
+    WS_CHAT --> NEXT
+    WS_CALL --> NEXT
+    NOTIFY --> NEXT
+    DR_API --> NEXT
+    NT_API --> NEXT
+    AI_API --> NEXT
+    PF_API --> NEXT
+
+    classDef start fill:#1f9bd6,stroke:#0d7ab0,color:#fff,rx:24,ry:24
+    classDef process fill:#1f9bd6,stroke:#0d7ab0,color:#fff,rx:8,ry:8
+    classDef decision fill:#f5a623,stroke:#c97f0a,color:#fff
+    classDef endgood fill:#f5a623,stroke:#c97f0a,color:#fff,rx:24,ry:24

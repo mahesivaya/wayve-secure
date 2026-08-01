@@ -1,0 +1,3707 @@
+.public-home {
+  /* The global index.css pins html/body/#root to 100svh with overflow:hidden,
+     so each top-level page has to be its own scroll container. Marketing
+     pages (Enterprise/Support/Pricing) overflow the viewport — without
+     the internal scroll here, the bottom of the page would be clipped. */
+  height: 100svh;
+  overflow-y: scroll;
+  /* Clip horizontal overrun so the marketing surface never scrolls sideways on
+     mobile (paired with the border-box rule below). */
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+  /* Match the signed-in app/dashboard surface (same token, so it tracks the
+     active theme in both light and dark) instead of the marketing gradient. */
+  background: var(--color-canvas);
+  color: var(--color-accent-indigo-darkest);
+
+  /* Editorial typography for the public marketing surface — applies
+     to BOTH the public Home variant (this file imported directly)
+     and the MarketingShell wrapper (which also imports home.css).
+     Fraunces is a free Google Fonts approximation of the Tiempos
+     Headline / GT Sectra serif used on Stripe / Linear / ChatGPT
+     marketing pages; Inter is the body sans those same sites use.
+     Loaded in index.html. Authenticated app UI is scoped under
+     `.dashboard` / feature-specific classes and is unaffected. */
+  font-family:
+    "IBM Plex Sans",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  font-feature-settings:
+    "kern" 1,
+    "liga" 1;
+}
+
+/* Border-box across the whole marketing surface so any `width: 100%` + padding
+   stays inside the viewport — the main cause of mobile sideways-scroll. */
+.public-home,
+.public-home *,
+.public-home *::before,
+.public-home *::after {
+  box-sizing: border-box;
+}
+
+/* Headings get the Fraunces serif. `ss01` turns on Fraunces's
+   stylistic-set 1 (alternate `g`, tightened joins). Negative
+   tracking matches what editorial serifs need at display sizes. */
+.public-home h1,
+.public-home h2,
+.public-home h3 {
+  font-family:
+    "IBM Plex Sans",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-feature-settings:
+    "kern" 1,
+    "liga" 1;
+}
+
+/* Hero H1s carry the most visual weight so they hold up against
+   the long body paragraphs below them. */
+.public-home .hero-copy h1,
+.public-home .marketing-hero-copy h1 {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+/* Body copy: Inter, generous line-height for readability. */
+.public-home p,
+.public-home li,
+.public-home small {
+  font-family:
+    "IBM Plex Sans",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+/* SpaceX-style eyebrow / kicker — keep its existing wide tracking
+   and uppercase styling from the original rules below, just force
+   the family back to Inter so it doesn't inherit Fraunces. */
+.public-home .hero-kicker,
+.public-home .marketing-eyebrow {
+  font-family:
+    "IBM Plex Sans",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+
+/* Buttons in the marketing chrome stay sans — matches the
+   editorial sites this design references (Stripe / Linear). */
+.public-home button {
+  font-family:
+    "IBM Plex Sans",
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+
+.public-home::-webkit-scrollbar {
+  width: 10px;
+}
+
+.public-home::-webkit-scrollbar-track {
+  background: rgb(255, 255, 255, 0.45);
+}
+
+.public-home::-webkit-scrollbar-thumb {
+  background: var(--color-surface-cool);
+  border: 2px solid rgb(255, 255, 255, 0.45);
+  border-radius: var(--radius-pill);
+}
+
+.public-home::-webkit-scrollbar-thumb:hover {
+  background: var(--color-surface-cool-strong);
+}
+
+/* ============================================================
+   HEADER / NAV — SINGLE SOURCE OF TRUTH for the marketing header.
+   Self-contained + light-theme. Edit the whole header here; there
+   are no other header rules elsewhere in this file. Login/Register
+   are styled independently of the nav links, so no specificity
+   fights and no !important are needed.
+   ============================================================ */
+.public-home-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-height: 66px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 0 26px;
+  background: rgba(255, 255, 255, 0.82);
+  border-bottom: 1px solid var(--hx-border);
+  -webkit-backdrop-filter: saturate(140%) blur(14px);
+  backdrop-filter: saturate(140%) blur(14px);
+}
+
+/* Brand wordmark (left) */
+.public-home-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  /* Fallback to the dark ink so the wordmark stays dark on pages that render
+     PublicHeader OUTSIDE `.public-home` (e.g. /login), where --hx-ink is
+     undefined and the text would otherwise inherit a washed-out light color.
+     Inside `.public-home` the token still wins, so the home page is unchanged. */
+  color: var(--hx-ink, #141a26);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+
+.brand-mark {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.marketing-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Center nav links: Products / Pricing / Support */
+.public-home-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.public-home-links button,
+.services-trigger {
+  border: 0;
+  background: transparent;
+  color: #3b465c;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+  border-radius: 8px;
+  padding: 7px 12px;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+.public-home-links button:hover,
+.services-trigger:hover,
+.services-trigger.active {
+  color: var(--hx-ink);
+  background: var(--hx-glass-strong);
+}
+
+.services-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.services-caret {
+  display: inline-flex;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid currentcolor;
+  border-bottom: 2px solid currentcolor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.15s ease;
+}
+.services-trigger.active .services-caret {
+  transform: translateY(2px) rotate(225deg);
+}
+
+/* Right-side actions: Login (ghost) + Register (filled blue) */
+.public-home-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.public-home-actions .home-login-btn {
+  background: transparent;
+  color: var(--hx-ink);
+  border: 1px solid var(--hx-border);
+  border-radius: 9px;
+  padding: 8px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.public-home-actions .home-login-btn:hover {
+  background: var(--hx-glass-strong);
+}
+
+.public-home-actions .home-register-btn {
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  padding: 8px 18px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 22px -10px rgba(37, 99, 235, 0.6);
+  transition: filter 0.15s ease;
+}
+.public-home-actions .home-register-btn:hover {
+  filter: brightness(1.06);
+}
+
+/* Hamburger button — hidden on desktop, shown at ≤1120px via the media query. */
+.public-home-burger {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 42px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--hx-border);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--hx-ink);
+  cursor: pointer;
+  justify-self: end;
+}
+.public-home-burger:hover {
+  background: var(--hx-glass-strong);
+}
+.public-home-burger span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+/* Dropdown that holds the collapsed nav links + actions on mobile. Rendered
+   only when open (Home.tsx); `display: none` here keeps it hidden on desktop
+   even if it was left open across a resize. The media query flips it to flex. */
+.public-home-mobile-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 16px;
+  left: 16px;
+  z-index: 30;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid var(--hx-border);
+  border-radius: 12px;
+  box-shadow: 0 22px 54px -26px rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: saturate(140%) blur(14px);
+  backdrop-filter: saturate(140%) blur(14px);
+}
+.public-home-mobile-menu button {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--hx-ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.public-home-mobile-menu button:hover {
+  background: var(--hx-glass-strong);
+}
+.public-home-mobile-menu .home-register-btn {
+  margin-top: 4px;
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  color: #fff;
+  text-align: center;
+}
+.public-home-mobile-menu .home-register-btn:hover {
+  filter: brightness(1.06);
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+}
+
+.public-home-main {
+  position: relative;
+  width: min(1720px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 0 0 48px;
+}
+
+.services-dropdown-panel {
+  /* Anchored as an overlay under the left-hand Products trigger rather than
+     centered. position:absolute keeps it from pushing page content down; the
+     mobile rule below resets it to normal flow for the hamburger menu. */
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  width: min(640px, 100%);
+  max-width: 640px;
+  padding: 26px 34px 30px;
+  background: rgb(255, 255, 255, 0.97);
+  border: 1px solid rgb(112, 105, 150, 0.18);
+  border-radius: 18px;
+  box-shadow: 0 18px 44px rgb(54, 47, 103, 0.14);
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(180px, 1fr));
+  column-gap: 34px;
+  row-gap: 18px;
+}
+
+.service-item,
+.services-more-grid button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 11px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  padding: 7px;
+  min-width: 0;
+}
+
+.service-item:hover,
+.services-more-grid button:hover {
+  background: var(--color-brand-purple-soft);
+}
+
+.service-icon {
+  width: 35px;
+  height: 35px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  color: var(--color-surface);
+  font-size: var(--text-md);
+  font-weight: 850;
+  background: linear-gradient(
+    135deg,
+    var(--color-accent-purple-vivid),
+    var(--gradient-card-1-to)
+  );
+  box-shadow:
+    inset 0 0 0 6px rgb(255, 255, 255, 0.18),
+    0 2px 8px rgb(37, 31, 77, 0.14);
+}
+
+.service-icon.mail {
+  background: linear-gradient(
+    135deg,
+    var(--gradient-card-2-from),
+    var(--gradient-card-2-to)
+  );
+}
+
+.service-icon.chat {
+  background: linear-gradient(
+    135deg,
+    var(--gradient-card-3-from),
+    var(--gradient-card-3-to)
+  );
+}
+
+.service-icon.meet {
+  background: linear-gradient(
+    135deg,
+    var(--gradient-card-4-from),
+    var(--gradient-card-4-to)
+  );
+}
+
+.service-icon.calendar {
+  background: linear-gradient(
+    135deg,
+    var(--gradient-card-5-from),
+    var(--gradient-card-5-to)
+  );
+}
+
+.service-icon.drive {
+  background: linear-gradient(
+    135deg,
+    var(--gradient-card-6-from),
+    var(--gradient-card-6-to)
+  );
+}
+
+.service-icon.notes {
+  background: linear-gradient(
+    135deg,
+    var(--gradient-card-7-from),
+    var(--gradient-card-7-to)
+  );
+}
+
+.service-icon.tasks {
+  background: linear-gradient(
+    135deg,
+    var(--color-primary),
+    var(--gradient-card-8-to)
+  );
+}
+
+.service-icon.ai {
+  background: linear-gradient(
+    135deg,
+    var(--gradient-card-9-from),
+    var(--gradient-card-9-to)
+  );
+}
+
+.service-icon.files {
+  background: linear-gradient(
+    135deg,
+    var(--gradient-card-10-from),
+    var(--gradient-card-10-to)
+  );
+}
+
+.service-icon.organization {
+  background: linear-gradient(
+    135deg,
+    var(--color-marketing-card-purple-deep),
+    var(--gradient-card-13-from)
+  );
+}
+
+.service-icon.security {
+  background: linear-gradient(
+    135deg,
+    var(--gradient-card-11-from),
+    var(--gradient-card-11-to)
+  );
+}
+
+.service-icon.account {
+  background: linear-gradient(
+    135deg,
+    var(--gradient-card-12-from),
+    var(--gradient-card-12-to)
+  );
+}
+
+.service-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.service-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.service-title {
+  color: var(--color-brand-purple-deep);
+  font-size: 17px;
+  font-weight: 850;
+  line-height: 1.2;
+}
+
+.service-badge {
+  padding: 2px 8px;
+  border-radius: var(--radius-md);
+  background: var(--color-brand-purple-soft-strong);
+  color: var(--color-brand-purple-bright);
+  font-size: var(--text-sm);
+  font-weight: 850;
+}
+
+.service-description {
+  margin-top: 4px;
+  color: var(--color-text-slate-deeper);
+  font-size: var(--text-md);
+  line-height: 1.4;
+}
+
+.services-more {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-divider-cool);
+}
+
+.services-more h2 {
+  margin: 0 0 12px;
+  color: var(--color-brand-purple-mid);
+  font-size: 17px;
+}
+
+.services-more-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(180px, 1fr));
+  column-gap: 34px;
+  row-gap: 14px;
+}
+
+.services-more-grid strong,
+.services-more-grid small {
+  display: block;
+}
+
+.services-more-grid strong {
+  color: var(--color-brand-purple-deep);
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.services-more-grid small {
+  margin-top: 4px;
+  color: var(--color-text-slate-deeper);
+  font-size: var(--text-md);
+  line-height: 1.4;
+}
+
+.public-home-hero {
+  display: flex;
+  align-items: flex-end;
+  min-height: 460px;
+  padding: 80px 56px 64px;
+  background:
+    linear-gradient(90deg, rgb(33, 27, 73, 0.8), rgb(33, 27, 73, 0.25)),
+    url("../assets/hero.png") center / cover;
+  color: var(--color-surface);
+}
+
+.hero-copy {
+  width: min(720px, 100%);
+}
+
+.hero-kicker {
+  margin: 0 0 14px;
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.hero-copy h1 {
+  margin: 0;
+  font-size: 54px;
+  line-height: 1.05;
+}
+
+.hero-copy p {
+  color: rgb(255, 255, 255, 0.9);
+  font-size: 20px;
+  line-height: 1.55;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hero-actions button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid rgb(255, 255, 255, 0.5);
+  border-radius: var(--radius-md);
+  background: rgb(255, 255, 255, 0.12);
+  color: var(--color-surface);
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.hero-actions button:first-child {
+  background: var(--color-surface);
+  color: var(--color-accent-indigo-darker);
+}
+
+/* Tertiary CTA on the hero — visually distinct from the primary
+   "Get started" (filled) and secondary "Sign in" (translucent) so
+   the three actions read as a hierarchy rather than three equal
+   alternatives. Borderless / link-like with an arrow affordance. */
+.hero-actions .hero-actions-secondary {
+  background: transparent;
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+.hero-actions .hero-actions-secondary:hover {
+  background: rgb(255, 255, 255, 0.08);
+  text-decoration-thickness: 2px;
+}
+
+.home-info-band,
+.home-info-grid article {
+  padding: 32px 56px;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-surface-tint-cloud);
+}
+
+.home-info-band h2,
+.home-info-grid h2 {
+  margin: 0 0 8px;
+  color: var(--color-accent-indigo-darker);
+}
+
+.home-info-band p,
+.home-info-grid p {
+  margin: 0;
+  color: var(--color-text-slate-soft-deep);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.home-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.public-home-footer {
+  /* Full-bleed: the footer is a direct child of .public-home (outside the
+     centered .public-home-main), so the surface + top border span the whole
+     page width. Vertical padding only; the inner grid below re-centers the
+     content to the page column. */
+  padding: 32px 0 20px;
+  /* Match the header + page: transparent over the page's surface with a hairline
+     top border, using the shared --hx-* tokens so it tracks light/dark like the
+     rest of the marketing chrome. */
+  background: transparent;
+  border-top: 1px solid var(--hx-border);
+  color: var(--hx-ink);
+}
+
+.public-home-footer-grid {
+  display: grid;
+  grid-template-columns: 1.15fr repeat(3, minmax(150px, 0.8fr)) 0.85fr;
+  gap: 56px;
+  align-items: start;
+  /* Align the columns with the rest of the page content (same width as
+     .public-home-main) while the footer band stays full-width. */
+  width: min(1720px, calc(100% - 48px));
+  margin: 0 auto;
+  /* Folded from the former duplicate `.public-home-footer-grid` block lower in
+     this file (the `@media` override only touches columns/gap, not padding). */
+  padding: 24px 22px 12px;
+}
+
+.public-home-footer-brand button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--hx-ink);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+
+.public-home-footer-column {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.public-home-footer-column button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--hx-ink);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+
+.public-home-footer-column button:hover,
+.public-home-footer-brand button:hover {
+  color: var(--hx-blue);
+}
+
+.public-home-footer-social h2 {
+  margin: 0 0 16px;
+  color: var(--hx-ink);
+  /* Sans like the header (not the Fraunces heading serif) so the footer
+     typography matches the nav. */
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.public-home-social-links {
+  /* Flex-wrap (not a fixed 4-col grid) so the six icons sit in an even row
+     and wrap cleanly instead of leaving a lopsided 4 + 2 layout. */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 196px;
+}
+
+.public-home-social-links a {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  border: 1px solid var(--hx-border);
+  color: var(--hx-ink);
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  /* Folded from the former duplicate block lower in this file. */
+  background: var(--hx-glass);
+}
+
+.public-home-social-links a:hover {
+  background: var(--hx-glass-strong);
+  color: var(--hx-cyan);
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+.public-home-footer-legal {
+  width: min(1720px, calc(100% - 48px));
+  margin: 28px auto 0;
+  color: var(--hx-ink);
+  font-size: 18px;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* Legacy .dashboard-*, .card chrome (topbar/brand/header/grid/logout-btn)
+   removed — they were styles for the previous signed-in Home layout, which
+   has been replaced by the ActivityDashboard component. The dashboard's
+   scoped CSS now lives in [dashboard.css](./dashboard/dashboard.css). */
+
+.organization-welcome {
+  justify-content: center;
+  min-height: 100vh;
+}
+
+@media (max-width: 1120px) {
+  /* Single-row mobile header: brand left, hamburger right. The inline links
+     and actions collapse into the hamburger dropdown (.public-home-mobile-menu). */
+  .public-home-nav {
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    padding: 10px 16px;
+  }
+
+  .public-home-brand {
+    justify-self: start;
+    text-align: left;
+  }
+
+  .public-home-links,
+  .public-home-actions {
+    display: none;
+  }
+
+  .public-home-burger {
+    display: inline-flex;
+  }
+
+  .public-home-mobile-menu {
+    display: flex;
+  }
+
+  .services-dropdown-panel {
+    position: static;
+    left: auto;
+    width: auto;
+    max-width: none;
+    border-radius: 0 0 24px 24px;
+    padding: 34px 26px 42px;
+  }
+
+  .services-grid,
+  .services-more-grid {
+    grid-template-columns: repeat(2, minmax(220px, 1fr));
+    column-gap: 28px;
+  }
+}
+
+@media (max-width: 720px) {
+  .public-home-main {
+    width: 100%;
+  }
+
+  .public-home-brand {
+    font-size: 24px;
+  }
+
+  .public-home-links button,
+  .public-home-actions button {
+    font-size: var(--text-lg);
+  }
+
+  .services-dropdown-panel {
+    border-radius: 0;
+    padding: 24px 14px 34px;
+  }
+
+  .services-grid,
+  .services-more-grid,
+  .home-info-grid {
+    grid-template-columns: 1fr;
+    row-gap: 18px;
+  }
+
+  .service-item,
+  .services-more-grid button {
+    grid-template-columns: 58px minmax(0, 1fr);
+  }
+
+  .service-icon {
+    width: 46px;
+    height: 46px;
+  }
+
+  .service-title {
+    font-size: 21px;
+  }
+
+  .service-description {
+    margin-top: 12px;
+    font-size: 17px;
+  }
+
+  .public-home-hero {
+    min-height: 420px;
+    padding: 56px 22px 42px;
+  }
+
+  .hero-copy h1 {
+    font-size: 38px;
+  }
+
+  .home-info-band,
+  .home-info-grid article {
+    padding: 28px 22px;
+  }
+
+  .public-home-footer {
+    padding: 42px 22px 34px;
+  }
+
+  .public-home-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .public-home-footer-column {
+    gap: 16px;
+  }
+
+  .public-home-footer-legal {
+    margin-top: 42px;
+    font-size: 15px;
+  }
+
+  /* Legacy .dashboard-* responsive overrides removed; the new
+     ActivityDashboard owns its own breakpoints in dashboard.css. */
+}
+
+/* =============================
+   🎯 PILLARS (Fast / Secure / Scalable)
+============================== */
+.home-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--color-surface-tint-cloud);
+  border-top: 1px solid var(--color-surface-tint-cloud);
+}
+
+.home-pillar {
+  background: var(--color-surface);
+  padding: 40px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.home-pillar header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.home-pillar-icon {
+  font-size: 36px;
+  line-height: 1;
+}
+
+.home-pillar h3 {
+  margin: 0;
+  color: var(--color-accent-indigo-darker);
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.home-pillar > p {
+  margin: 0;
+  color: var(--color-text-slate-deeper);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.home-pillar-features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.home-pillar-features li {
+  position: relative;
+  padding-left: 24px;
+  color: var(--color-text-slate-deeper);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.home-pillar-features li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--color-accent-indigo);
+  font-weight: 800;
+}
+
+.home-pillar-features li strong {
+  color: var(--color-accent-indigo-darkest);
+  font-weight: 700;
+}
+
+/* =============================
+   📊 STATS STRIP
+============================== */
+.home-stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1px;
+  background: var(--color-surface-tint-cloud);
+  border-top: 1px solid var(--color-surface-tint-cloud);
+}
+
+.home-stats > div {
+  background: linear-gradient(
+    180deg,
+    var(--color-hero-stat-stop) 0%,
+    var(--color-surface) 100%
+  );
+  padding: 28px 20px;
+  text-align: center;
+}
+
+.home-stat-value {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--color-accent-indigo);
+  line-height: 1;
+}
+
+.home-stat-label {
+  margin: 8px 0 0 0;
+  font-size: 14px;
+  color: var(--color-text-slate-soft-deep);
+  line-height: 1.4;
+}
+
+/* =============================
+   👥 ROLES GRID (Who Fluxze is for)
+============================== */
+.home-roles-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--color-surface-tint-cloud);
+  border-top: 1px solid var(--color-surface-tint-cloud);
+}
+
+.home-roles-grid article {
+  background: var(--color-surface);
+  padding: 32px 24px;
+}
+
+.home-roles-grid h3 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  color: var(--color-accent-indigo-darker);
+  line-height: 1.3;
+}
+
+.home-roles-grid p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--color-text-slate-soft-deep);
+  line-height: 1.55;
+}
+
+/* =============================
+   📣 COMPARISON / FINAL CTA
+============================== */
+.home-comparison {
+  background: linear-gradient(
+    135deg,
+    var(--color-marketing-card-purple-hero) 0%,
+    var(--color-accent-indigo) 100%
+  );
+  color: var(--color-on-primary);
+}
+
+.home-comparison h2,
+.home-comparison p {
+  color: var(--color-on-primary);
+}
+
+.home-comparison p {
+  opacity: 0.92;
+  max-width: 760px;
+}
+
+.home-cta-actions {
+  margin-top: 22px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.home-cta-actions button {
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgb(255, 255, 255, 0.5);
+  background: rgb(255, 255, 255, 0.12);
+  color: var(--color-on-primary);
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.home-cta-actions button:hover {
+  background: rgb(255, 255, 255, 0.22);
+}
+
+.home-cta-actions button:first-child {
+  background: var(--color-surface);
+  color: var(--color-accent-indigo-darker);
+  border-color: var(--color-on-primary);
+}
+
+.home-cta-actions button:first-child:hover {
+  background: var(--color-brand-purple-pale);
+}
+
+/* =============================
+   📱 RESPONSIVE
+============================== */
+@media (max-width: 980px) {
+  .home-pillars {
+    grid-template-columns: 1fr;
+  }
+  .home-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .home-roles-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .home-stats {
+    grid-template-columns: 1fr;
+  }
+  .home-roles-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   🌙 DARK MODE — home page additions (pillars / stats / roles)
+   The hairline divider grids use #e1e5ef as the grid background;
+   override to a darker neutral so the seams stay visible against
+   the dark surface.
+   ============================================================ */
+/* The marketing/landing surface is intentionally ALWAYS LIGHT (zed.dev-style).
+   The previous `:root[data-theme="dark"] .public-home …` overrides that
+   re-darkened it whenever the app ran in dark mode have been removed, so the
+   light base above applies in both app themes. */
+
+/* OS prefers-color-scheme blocks were removed — dark mode is now
+   explicit-only via [data-theme="dark"]. See index.html pre-paint. */
+
+/* =============================
+   � ENTERPRISE FEATURES SECTION
+============================== */
+.enterprise-features {
+  padding: 80px 56px;
+  background: linear-gradient(
+    180deg,
+    var(--color-surface) 0%,
+    var(--color-surface-cool-pale) 100%
+  );
+}
+
+.enterprise-features-header {
+  text-align: center;
+  max-width: 800px;
+  margin: 0 auto 60px;
+}
+
+.enterprise-features-header h2 {
+  margin: 0 0 16px;
+  font-size: 42px;
+  color: var(--color-accent-indigo-darker);
+}
+
+.enterprise-features-header p {
+  margin: 0;
+  font-size: 18px;
+  color: var(--color-text-slate-deep);
+  line-height: 1.6;
+}
+
+.enterprise-features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.enterprise-feature-card {
+  background: var(--color-surface);
+  padding: 40px 32px;
+  border-radius: 16px;
+  border: 1px solid var(--color-surface-tint-cloud);
+  box-shadow: 0 4px 24px rgb(0, 0, 0, 0.06);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.enterprise-feature-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 40px rgb(0, 0, 0, 0.12);
+}
+
+.enterprise-feature-icon {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  margin-bottom: 24px;
+  background: linear-gradient(
+    135deg,
+    var(--color-accent-indigo),
+    var(--color-brand-purple)
+  );
+  border-radius: 16px;
+}
+
+.enterprise-feature-card h3 {
+  margin: 0 0 16px;
+  font-size: 22px;
+  color: var(--color-accent-indigo-darker);
+  font-weight: 700;
+}
+
+.enterprise-feature-card p {
+  margin: 0;
+  font-size: 16px;
+  color: var(--color-text-slate-deep);
+  line-height: 1.6;
+}
+
+/* =============================
+   🏅 TRUST BADGES SECTION
+============================== */
+.trust-badges {
+  padding: 60px 56px;
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.trust-badges-header {
+  max-width: 700px;
+  margin: 0 auto 40px;
+}
+
+.trust-badges-header h2 {
+  margin: 0 0 12px;
+  font-size: 32px;
+  color: var(--color-accent-indigo-darker);
+}
+
+.trust-badges-header p {
+  margin: 0;
+  font-size: 16px;
+  color: var(--color-text-slate-deep);
+}
+
+.trust-badges-grid {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.trust-badge {
+  padding: 16px 32px;
+  background: linear-gradient(
+    135deg,
+    var(--color-brand-purple-soft),
+    var(--color-accent-indigo-soft)
+  );
+  border: 2px solid var(--color-brand-purple);
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-brand-purple-deep);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.trust-badge:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 24px rgb(99, 102, 241, 0.2);
+}
+
+/* =============================
+   🔗 INTEGRATIONS SECTION
+============================== */
+.integrations-section {
+  padding: 80px 56px;
+  background: linear-gradient(
+    180deg,
+    var(--color-surface-cool-pale) 0%,
+    var(--color-surface) 100%
+  );
+}
+
+.integrations-header {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto 48px;
+}
+
+.integrations-header h2 {
+  margin: 0 0 12px;
+  font-size: 36px;
+  color: var(--color-accent-indigo-darker);
+}
+
+.integrations-header p {
+  margin: 0;
+  font-size: 18px;
+  color: var(--color-text-slate-deep);
+}
+
+.integrations-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.integration-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-surface-tint-cloud);
+  border-radius: 12px;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.integration-item:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgb(0, 0, 0, 0.08);
+  border-color: var(--color-brand-purple);
+}
+
+.integration-icon {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  background: var(--color-brand-purple-soft);
+  border-radius: 12px;
+}
+
+.integration-item span {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-slate-deep);
+}
+
+/* =============================
+   💬 TESTIMONIALS SECTION
+============================== */
+.testimonials-section {
+  padding: 80px 56px;
+  background: var(--color-surface);
+}
+
+.testimonials-header {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto 56px;
+}
+
+.testimonials-header h2 {
+  margin: 0 0 12px;
+  font-size: 36px;
+  color: var(--color-accent-indigo-darker);
+}
+
+.testimonials-header p {
+  margin: 0;
+  font-size: 18px;
+  color: var(--color-text-slate-deep);
+}
+
+.testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.testimonial-card {
+  background: linear-gradient(
+    135deg,
+    var(--color-surface-cool-pale),
+    var(--color-surface)
+  );
+  padding: 40px 32px;
+  border-radius: 16px;
+  border: 1px solid var(--color-surface-tint-cloud);
+  box-shadow: 0 4px 24px rgb(0, 0, 0, 0.06);
+}
+
+.testimonial-content {
+  margin-bottom: 32px;
+}
+
+.testimonial-content p {
+  margin: 0;
+  font-size: 18px;
+  color: var(--color-text-slate-deep);
+  line-height: 1.7;
+  font-style: italic;
+}
+
+.testimonial-author {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.author-avatar {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    135deg,
+    var(--color-brand-purple),
+    var(--color-accent-indigo)
+  );
+  color: var(--color-surface);
+  font-size: 20px;
+  font-weight: 700;
+  border-radius: 50%;
+}
+
+.author-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.author-info strong {
+  font-size: 18px;
+  color: var(--color-accent-indigo-darker);
+}
+
+.author-info span {
+  font-size: 14px;
+  color: var(--color-text-slate-soft-deep);
+}
+
+/* =============================
+   💰 ENTERPRISE PRICING SECTION
+============================== */
+.enterprise-pricing {
+  padding: 42px 40px;
+  background: linear-gradient(
+    180deg,
+    var(--color-surface) 0%,
+    var(--color-surface-cool-pale) 100%
+  );
+}
+
+.enterprise-pricing-header {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto 26px;
+}
+
+.enterprise-pricing-header h2 {
+  margin: 0 0 8px;
+  font-size: 26px;
+  color: var(--color-accent-indigo-darker);
+}
+
+.enterprise-pricing-header p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-slate-deep);
+}
+
+.pricing-table {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.pricing-card {
+  background: var(--color-surface);
+  padding: 26px 22px;
+  border-radius: 14px;
+  border: 2px solid var(--color-surface-tint-cloud);
+  box-shadow: 0 4px 24px rgb(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.pricing-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 12px 40px rgb(0, 0, 0, 0.12);
+}
+
+.pricing-card-popular {
+  border-color: var(--color-brand-purple);
+  box-shadow: 0 8px 32px rgb(99, 102, 241, 0.15);
+}
+
+.popular-badge {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 15px;
+  background: linear-gradient(
+    135deg,
+    var(--color-brand-purple),
+    var(--color-accent-indigo)
+  );
+  color: var(--color-surface);
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.pricing-header {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.pricing-header h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  color: var(--color-accent-indigo-darker);
+  font-weight: 700;
+}
+
+.pricing-price {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.price-amount {
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--color-brand-purple);
+  line-height: 1;
+}
+
+.price-period {
+  font-size: 14px;
+  color: var(--color-text-slate-deep);
+}
+
+.pricing-description {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-slate-soft-deep);
+}
+
+.pricing-features {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+  flex: 1;
+}
+
+.pricing-features li {
+  padding: 6px 0;
+  font-size: 13px;
+  color: var(--color-text-slate-deep);
+  line-height: 1.5;
+  border-bottom: 1px solid var(--color-surface-tint-cloud);
+}
+
+.pricing-features li:last-child {
+  border-bottom: none;
+}
+
+.pricing-cta {
+  width: 100%;
+  padding: 10px 22px;
+  border: 2px solid var(--color-brand-purple);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-brand-purple);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pricing-cta:hover {
+  background: var(--color-brand-purple-soft);
+}
+
+.pricing-cta-primary {
+  background: linear-gradient(
+    135deg,
+    var(--color-brand-purple),
+    var(--color-accent-indigo)
+  );
+  color: var(--color-surface);
+  border-color: transparent;
+}
+
+.pricing-cta-primary:hover {
+  background: linear-gradient(
+    135deg,
+    var(--color-brand-purple-strong),
+    var(--color-accent-indigo-strong)
+  );
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgb(99, 102, 241, 0.3);
+}
+
+/* =============================
+   ❓ FAQ SECTION
+============================== */
+/* =============================
+   🌙 DARK MODE — NEW SECTIONS
+============================== */
+:root[data-theme="dark"] .enterprise-features {
+  background: linear-gradient(
+    180deg,
+    var(--color-surface-dark-card) 0%,
+    var(--color-surface-darken) 100%
+  );
+}
+
+:root[data-theme="dark"] .enterprise-features-header h2,
+:root[data-theme="dark"] .trust-badges-header h2,
+:root[data-theme="dark"] .integrations-header h2,
+:root[data-theme="dark"] .testimonials-header h2,
+:root[data-theme="dark"] .enterprise-pricing-header h2,
+:root[data-theme="dark"] .faq-header h2 {
+  color: var(--color-surface-tint-cool);
+}
+
+:root[data-theme="dark"] .enterprise-features-header p,
+:root[data-theme="dark"] .trust-badges-header p,
+:root[data-theme="dark"] .integrations-header p,
+:root[data-theme="dark"] .testimonials-header p,
+:root[data-theme="dark"] .enterprise-pricing-header p,
+:root[data-theme="dark"] .faq-header p {
+  color: var(--color-input-border);
+}
+
+:root[data-theme="dark"] .enterprise-feature-card,
+:root[data-theme="dark"] .integration-item,
+:root[data-theme="dark"] .testimonial-card,
+:root[data-theme="dark"] .pricing-card,
+:root[data-theme="dark"] .faq-item {
+  background: var(--color-surface-dark-card);
+  border-color: var(--color-border-dark);
+  box-shadow: 0 4px 24px rgb(0, 0, 0, 0.3);
+}
+
+:root[data-theme="dark"] .enterprise-feature-card h3,
+:root[data-theme="dark"] .integration-item span,
+:root[data-theme="dark"] .author-info strong,
+:root[data-theme="dark"] .pricing-header h3,
+:root[data-theme="dark"] .faq-item h3 {
+  color: var(--color-surface-tint-cool);
+}
+
+:root[data-theme="dark"] .enterprise-feature-card p,
+:root[data-theme="dark"] .testimonial-content p,
+:root[data-theme="dark"] .author-info span,
+:root[data-theme="dark"] .pricing-description,
+:root[data-theme="dark"] .pricing-features li,
+:root[data-theme="dark"] .faq-item p {
+  color: var(--color-input-border);
+}
+
+:root[data-theme="dark"] .trust-badges {
+  background: var(--color-surface-dark-card);
+}
+
+:root[data-theme="dark"] .trust-badge {
+  background: linear-gradient(
+    135deg,
+    var(--color-surface-dark-card-strong),
+    var(--color-accent-purple-soft)
+  );
+  border-color: var(--color-accent-purple);
+  color: var(--color-accent-purple);
+}
+
+:root[data-theme="dark"] .integration-icon {
+  background: var(--color-surface-dark-card-strong);
+}
+
+:root[data-theme="dark"] .integrations-section,
+:root[data-theme="dark"] .enterprise-pricing {
+  background: linear-gradient(
+    180deg,
+    var(--color-surface-darken) 0%,
+    var(--color-surface-dark-card) 100%
+  );
+}
+
+:root[data-theme="dark"] .testimonial-card {
+  background: linear-gradient(
+    135deg,
+    var(--color-surface-dark-card-strong),
+    var(--color-surface-dark-card)
+  );
+}
+
+:root[data-theme="dark"] .author-avatar {
+  background: linear-gradient(
+    135deg,
+    var(--color-accent-purple),
+    var(--color-brand-purple)
+  );
+}
+
+:root[data-theme="dark"] .pricing-card-popular {
+  border-color: var(--color-accent-purple);
+  box-shadow: 0 8px 32px rgb(139, 92, 246, 0.2);
+}
+
+:root[data-theme="dark"] .popular-badge {
+  background: linear-gradient(
+    135deg,
+    var(--color-accent-purple),
+    var(--color-brand-purple)
+  );
+}
+
+:root[data-theme="dark"] .price-amount {
+  color: var(--color-accent-purple);
+}
+
+:root[data-theme="dark"] .pricing-cta {
+  border-color: var(--color-accent-purple);
+  color: var(--color-accent-purple);
+}
+
+:root[data-theme="dark"] .pricing-cta:hover {
+  background: var(--color-surface-dark-card-strong);
+}
+
+:root[data-theme="dark"] .pricing-cta-primary {
+  background: linear-gradient(
+    135deg,
+    var(--color-accent-purple),
+    var(--color-brand-purple)
+  );
+}
+
+:root[data-theme="dark"] .faq-item {
+  background: linear-gradient(
+    135deg,
+    var(--color-surface-dark-card-strong),
+    var(--color-surface-dark-card)
+  );
+}
+
+/* =============================
+   📱 RESPONSIVE — NEW SECTIONS
+============================== */
+@media (max-width: 1120px) {
+  .enterprise-features-grid,
+  .testimonials-grid,
+  .pricing-table {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .integrations-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .faq-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .enterprise-features,
+  .trust-badges,
+  .integrations-section,
+  .testimonials-section,
+  .enterprise-pricing,
+  .faq-section {
+    padding: 48px 22px;
+  }
+
+  .enterprise-features-grid,
+  .testimonials-grid,
+  .pricing-table,
+  .integrations-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .enterprise-features-header h2,
+  .enterprise-pricing-header h2 {
+    font-size: 32px;
+  }
+
+  .trust-badges-grid {
+    gap: 16px;
+  }
+
+  .trust-badge {
+    padding: 12px 20px;
+    font-size: 14px;
+  }
+
+  .pricing-card {
+    padding: 32px 24px;
+  }
+
+  .price-amount {
+    font-size: 42px;
+  }
+}
+
+/* =============================
+   �🏠 SIGNED-IN HOME — greeting band above the ActivityDashboard.
+   Kept here (not in dashboard.css) so the dashboard stays portable;
+   each page owns its own greeting style.
+============================== */
+.home-authed {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Desktop shell: Home hosts the AI Chat surface, which manages its own scroll,
+   so this wrapper just fills the content pane's height. */
+.home-authed-aichat {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.home-authed-greeting {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+  box-sizing: border-box;
+}
+
+.home-authed-greeting h1 {
+  margin: 0;
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.home-authed-greeting p {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+}
+
+/* The landing page embeds the shared /pricing view (PublicPricingContent).
+   That component's `.pricing-page` is styled as a full-height, scrollable,
+   app-colored PAGE; on the marketing landing page it should instead flow
+   inline with the rest of the sections — auto height, no inner scrollbar, and
+   the section's own background. */
+.home-pricing .pricing-page {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  padding: 0;
+  background: transparent;
+}
+
+/* ============================================================================
+   STARTUP REDESIGN — dark navy marketing landing (overrides above)
+   Self-contained block; uses hx- prefixed classes plus a handful of
+   overrides on the existing .public-home chrome (nav / footer / faq) so the
+   whole public surface reads as one modern, advanced-startup site.
+   ========================================================================== */
+
+.public-home {
+  background:
+    radial-gradient(
+      1200px 720px at 18% -8%,
+      rgba(56, 189, 248, 0.1),
+      transparent 60%
+    ),
+    radial-gradient(
+      1000px 680px at 100% 4%,
+      rgba(37, 99, 235, 0.08),
+      transparent 55%
+    ),
+    radial-gradient(
+      900px 700px at 50% 120%,
+      rgba(124, 58, 237, 0.06),
+      transparent 60%
+    ),
+    #ffffff;
+  color: #2b3344;
+  --hx-line: rgba(20, 40, 90, 0.1);
+  --hx-glass: rgba(20, 40, 90, 0.03);
+  --hx-glass-strong: rgba(20, 40, 90, 0.05);
+  --hx-border: rgba(20, 40, 90, 0.12);
+  --hx-ink: #141a26;
+  --hx-muted: #5b6678;
+  --hx-cyan: #0ea5e9;
+  --hx-blue: #2563eb;
+
+  /* Pin the shared theme tokens to LIGHT values for the WHOLE marketing
+     surface, so child sections that consume these tokens (pricing.css, the
+     FAQ, service pages) render light too. */
+  --color-surface: #ffffff;
+  --color-surface-soft: #f3f4f8;
+  --color-surface-hover: #eef1f7;
+  --color-canvas: transparent;
+  --color-pane: transparent;
+  --color-surface-cool-pale: #ffffff;
+  --color-surface-tint-cloud: rgba(20, 40, 90, 0.08);
+  --color-text-primary: #141a26;
+  --color-text-secondary: #2b3344;
+  --color-text-slate-deep: #3b465c;
+  --color-text-slate-medium: #5b6678;
+  --color-text-muted: #6b7689;
+  --color-accent-indigo-darker: #1d4ed8;
+  --color-accent-indigo-mid: #2563eb;
+  --color-accent-indigo-soft: rgba(37, 99, 235, 0.1);
+  --color-border: var(--hx-border);
+  --color-surface-tint-cool: #e7eefc;
+}
+
+.public-home::-webkit-scrollbar-track {
+  background: rgba(20, 40, 90, 0.06);
+}
+.public-home::-webkit-scrollbar-thumb {
+  background: rgba(37, 99, 235, 0.3);
+  border: 2px solid rgba(20, 40, 90, 0.06);
+}
+.public-home::-webkit-scrollbar-thumb:hover {
+  background: rgba(37, 99, 235, 0.5);
+}
+
+.public-home h1,
+.public-home h2,
+.public-home h3 {
+  color: var(--hx-ink);
+}
+
+/* Header/nav lives in the single HEADER block near the top of this file. */
+
+.public-home-main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 22px;
+}
+
+/* ---------- HERO ---------- */
+.hx-hero {
+  position: relative;
+  padding: 86px 0 40px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.hx-hero-glow {
+  position: absolute;
+  inset: -10% -20% auto -20%;
+  height: 560px;
+  background:
+    radial-gradient(
+      620px 320px at 50% 0%,
+      rgba(56, 189, 248, 0.22),
+      transparent 70%
+    ),
+    radial-gradient(
+      520px 300px at 30% 20%,
+      rgba(37, 99, 235, 0.2),
+      transparent 70%
+    );
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.hx-hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--hx-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hx-line) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(
+    900px 420px at 50% 8%,
+    #000 0%,
+    transparent 75%
+  );
+  mask-image: radial-gradient(900px 420px at 50% 8%, #000 0%, transparent 75%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.hx-hero-inner {
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Seat the content near the top so the product mockup follows right below
+     it (its own 56px margin) instead of after a full-viewport gap. */
+  padding-top: 6vh;
+}
+
+.hx-announce {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 14px 6px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--hx-border);
+  background: var(--hx-glass-strong);
+  color: var(--hx-ink);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+.hx-announce:hover {
+  border-color: rgba(56, 189, 248, 0.5);
+  transform: translateY(-1px);
+}
+.hx-announce-tag {
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.72rem;
+  padding: 3px 9px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+.hx-announce-arrow {
+  color: var(--hx-cyan);
+  transition: transform 0.15s ease;
+}
+.hx-announce:hover .hx-announce-arrow {
+  transform: translateX(3px);
+}
+
+.hx-hero-title {
+  margin: 24px 0 0;
+  width: 100%;
+  font-size: clamp(2.1rem, 4.6vw, 3.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+.hx-grad {
+  background: linear-gradient(100deg, #60a5fa 0%, #38bdf8 45%, #a78bfa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Second hero line — a smaller subheading under the gradient title. */
+.hx-hero-title-2 {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: clamp(1.05rem, 2.1vw, 1.7rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.hx-hero-sub {
+  max-width: 620px;
+  margin: 22px auto 0;
+  font-size: 1.16rem;
+  line-height: 1.6;
+  color: var(--hx-muted);
+}
+
+.hx-hero-cta {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 30px;
+  flex-wrap: wrap;
+}
+
+.hx-btn-primary {
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  color: #fff;
+  border: none;
+  border-radius: 11px;
+  padding: 13px 26px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 14px 34px -12px rgba(56, 189, 248, 0.75);
+  transition:
+    transform 0.12s ease,
+    filter 0.15s ease;
+}
+.hx-btn-primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.07);
+}
+
+.hx-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--hx-glass);
+  color: var(--hx-ink);
+  border: 1px solid var(--hx-border);
+  border-radius: 11px;
+  padding: 13px 24px;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.12s ease;
+}
+.hx-btn-ghost:hover {
+  background: var(--hx-glass-strong);
+  border-color: rgba(56, 189, 248, 0.5);
+  transform: translateY(-2px);
+}
+
+/* Cross-platform download control: a button with a caret that opens a polished
+   platform menu (icon + label + arch sub-label, detected build marked). */
+.hx-download {
+  position: relative;
+  display: inline-flex;
+}
+.hx-download-caret {
+  margin-left: 4px;
+  font-size: 0.78em;
+  opacity: 0.7;
+}
+.hx-download-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  min-width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.99);
+  border: 1px solid var(--hx-border);
+  border-radius: 14px;
+  box-shadow: 0 28px 64px -28px rgba(13, 27, 58, 0.55);
+  -webkit-backdrop-filter: saturate(140%) blur(16px);
+  backdrop-filter: saturate(140%) blur(16px);
+  text-align: left;
+}
+.hx-download-menu-head {
+  margin: 4px 12px 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hx-muted);
+}
+.hx-download-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  color: var(--hx-ink);
+  text-decoration: none;
+  transition: background 0.12s ease;
+}
+.hx-download-item:hover {
+  background: var(--hx-glass-strong);
+}
+.hx-download-ico {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: var(--hx-glass);
+  border: 1px solid var(--hx-border);
+  color: var(--hx-ink);
+}
+.hx-download-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+.hx-download-text strong {
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.hx-download-text small {
+  font-size: 0.78rem;
+  color: var(--hx-muted);
+  white-space: nowrap;
+}
+.hx-download-check {
+  margin-left: auto;
+  color: #2563eb;
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.hx-hero-trust {
+  margin-top: 18px;
+  font-size: 0.9rem;
+  color: #6f82a8;
+}
+
+/* ---------- PRODUCT MOCKUP ---------- */
+.hx-mock {
+  position: relative;
+  max-width: 1180px;
+  margin: 56px auto 0;
+  /* Always-dark "app screenshot" island on the light page. Re-scope the hx
+     tokens to DARK values so internal elements (which read var(--hx-ink) /
+     --hx-muted / --hx-border / --hx-line / --hx-glass) keep full contrast, and
+     use a SOLID background so the white page can't bleed through and wash it out. */
+  --hx-ink: #f2f6ff;
+  --hx-muted: #9fb2d6;
+  --hx-border: rgba(125, 165, 235, 0.22);
+  --hx-line: rgba(120, 160, 230, 0.18);
+  --hx-glass: rgba(255, 255, 255, 0.05);
+  --hx-glass-strong: rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  border: 1px solid var(--hx-border);
+  background: #0e1d40;
+  box-shadow:
+    0 40px 80px -34px rgba(15, 23, 42, 0.45),
+    0 0 70px -26px rgba(56, 189, 248, 0.45);
+  overflow: hidden;
+}
+.hx-mock-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--hx-border);
+  background: rgba(7, 13, 30, 0.9);
+}
+.hx-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.hx-dot-r {
+  background: #ff5f57;
+}
+.hx-dot-y {
+  background: #febc2e;
+}
+.hx-dot-g {
+  background: #28c840;
+}
+.hx-mock-url {
+  margin-left: 14px;
+  font-size: 0.78rem;
+  color: #6f82a8;
+  background: rgba(8, 16, 34, 0.7);
+  border: 1px solid var(--hx-border);
+  border-radius: 7px;
+  padding: 3px 12px;
+}
+.hx-mock-body {
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  min-height: 640px;
+}
+.hx-mock-side {
+  border-right: 1px solid var(--hx-border);
+  padding: 16px 12px;
+  background: rgba(7, 13, 30, 0.55);
+}
+.hx-mock-logo {
+  font-weight: 700;
+  color: var(--hx-ink);
+  font-size: 1.05rem;
+  padding: 4px 10px 14px;
+}
+.hx-mock-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
+  color: var(--hx-muted);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.hx-mock-nav:hover {
+  color: #dbeafe;
+}
+.hx-mock-nav.is-active {
+  background: rgba(56, 189, 248, 0.14);
+  color: #dbeafe;
+}
+.hx-mock-navdot {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: currentcolor;
+  opacity: 0.7;
+}
+/* Left-align the whole mock UI: it lives inside the centered `.hx-hero`, whose
+   `text-align: center` would otherwise inherit down and centre the mail rows,
+   chat, lists, etc. An app surface reads left-aligned (Gmail-style). */
+.hx-mock-main {
+  padding: 16px 18px;
+  text-align: left;
+}
+.hx-mock-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.hx-mock-search {
+  width: 56%;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--hx-border);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  box-sizing: border-box;
+  color: var(--hx-muted);
+  font-size: 13px;
+}
+.hx-mock-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+}
+.hx-mock-mail {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--hx-line);
+}
+.hx-mock-mavatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(96, 165, 250, 0.25);
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #bcd0f5;
+  font-size: 12px;
+  font-weight: 600;
+}
+.hx-mock-lines {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.hx-mock-from {
+  font-size: 13px;
+  font-weight: 600;
+  color: #d4def2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hx-mock-subject {
+  font-size: 12.5px;
+  color: var(--hx-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hx-mock-time {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  color: var(--hx-muted);
+  white-space: nowrap;
+}
+.hx-mock-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+.hx-mock-card {
+  height: 74px;
+  border-radius: 11px;
+  border: 1px solid var(--hx-border);
+  background: linear-gradient(
+    135deg,
+    rgba(56, 189, 248, 0.1),
+    rgba(37, 99, 235, 0.06)
+  );
+}
+
+/* ---------- HOME / OVERVIEW SCREEN ---------- */
+/* Mirrors the real PersonalDashboard: a Meetings + Task row, then a
+   full-width Emails block. Cards read off the dark --hx-* tokens so they
+   match the rest of the mock automatically. */
+.hx-mock-home {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.hx-mock-home-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.hx-mock-block {
+  border: 1px solid var(--hx-border);
+  border-radius: 12px;
+  background: var(--hx-glass);
+  padding: 12px 14px;
+}
+.hx-mock-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 9px;
+  margin-bottom: 9px;
+  border-bottom: 1px solid var(--hx-line);
+}
+.hx-mock-block-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hx-muted);
+}
+.hx-mock-block-action {
+  font-size: 11.5px;
+  color: var(--hx-muted);
+}
+.hx-mock-block-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.hx-mock-block-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12.5px;
+}
+.hx-mock-row-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38bdf8;
+  flex: 0 0 auto;
+}
+.hx-mock-row-dot.is-unread {
+  background: #60a5fa;
+}
+.hx-mock-row-check {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1.5px solid var(--hx-muted);
+  flex: 0 0 auto;
+}
+.hx-mock-row-time {
+  flex: 0 0 auto;
+  width: 38px;
+  color: var(--hx-muted);
+  font-size: 11.5px;
+}
+.hx-mock-row-title {
+  flex: 1;
+  min-width: 0;
+  color: var(--hx-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hx-mock-row-from {
+  flex: 0 0 auto;
+  max-width: 38%;
+  color: var(--hx-ink);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hx-mock-row-subject {
+  flex: 1;
+  min-width: 0;
+  color: var(--hx-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hx-mock-row-meta {
+  flex: 0 0 auto;
+  color: var(--hx-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* ---------- ANIMATED TAB SCREENS ---------- */
+/* Fixed height keeps the window from resizing as screens swap and as the mail
+   list gains rows — extra rows pack into the same block (clipped like a real
+   scrolling inbox) instead of expanding the mock. The keyframe replays on each
+   switch because the container is keyed by tab. */
+.hx-mock-screen {
+  height: 560px;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hx-mock-screen {
+    animation: hx-screen-in 0.35s ease;
+  }
+}
+@keyframes hx-screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Chat — two-pane: conversation list + active thread, like the real page. */
+.hx-mock-chat {
+  display: grid;
+  grid-template-columns: 168px 1fr;
+  gap: 14px;
+  height: 100%;
+  min-height: 0;
+}
+.hx-mock-chat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-right: 14px;
+  border-right: 1px solid var(--hx-border);
+  overflow: hidden;
+}
+.hx-mock-chat-section {
+  margin: 10px 6px 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hx-muted);
+}
+.hx-mock-chat-section:first-child {
+  margin-top: 0;
+}
+.hx-mock-conv {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  color: var(--hx-muted);
+}
+.hx-mock-conv.is-active {
+  background: rgba(56, 189, 248, 0.14);
+}
+.hx-mock-conv.is-active .hx-mock-conv-name {
+  color: #dbeafe;
+}
+.hx-mock-conv-hash {
+  width: 22px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--hx-muted);
+  flex: 0 0 auto;
+}
+.hx-mock-conv-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(96, 165, 250, 0.25);
+  color: #bcd0f5;
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.hx-mock-conv-name {
+  flex: 1;
+  min-width: 0;
+  color: #c9d6ef;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hx-mock-conv-badge {
+  flex: 0 0 auto;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hx-mock-chat-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  gap: 12px;
+}
+.hx-mock-chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hx-line);
+}
+.hx-mock-chat-peer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #d4def2;
+}
+.hx-mock-chat-pavatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(96, 165, 250, 0.25);
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #bcd0f5;
+  font-size: 11px;
+  font-weight: 600;
+}
+.hx-mock-chat-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hx-mock-chat-call {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--hx-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--hx-muted);
+}
+.hx-mock-chat-call:hover {
+  color: #dbeafe;
+}
+.hx-mock-chat-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.hx-mock-bubble {
+  max-width: 72%;
+  padding: 9px 13px;
+  border-radius: 13px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.hx-mock-bubble.them {
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.06);
+  color: #c9d6ef;
+  border-bottom-left-radius: 4px;
+}
+.hx-mock-bubble.me {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.hx-mock-chat-compose {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--hx-border);
+  background: rgba(255, 255, 255, 0.05);
+}
+.hx-mock-chat-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  color: #6f82a8;
+}
+.hx-mock-chat-send {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* More — code repository page: three panes (rail / files / code), like the
+   real GitHub repo viewer. Reads off the dark --hx-* tokens. */
+.hx-mock-repo {
+  display: grid;
+  grid-template-columns: 152px 214px 1fr;
+  height: 100%;
+  min-height: 0;
+  font-size: 12px;
+}
+.hx-mock-repo-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-right: 12px;
+  border-right: 1px solid var(--hx-border);
+  overflow: hidden;
+}
+.hx-mock-repo-label {
+  margin-top: 4px;
+  text-align: center;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--hx-muted);
+}
+.hx-mock-repo-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--hx-border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--hx-ink);
+  font-weight: 600;
+}
+.hx-mock-repo-select > span:first-child {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hx-mock-repo-caret {
+  flex: 0 0 auto;
+  color: var(--hx-muted);
+}
+.hx-mock-repo-add {
+  text-align: center;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--hx-border);
+  color: var(--hx-muted);
+}
+.hx-mock-repo-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 6px;
+}
+.hx-mock-repo-navitem {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  color: var(--hx-muted);
+}
+.hx-mock-repo-navitem.is-active {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--hx-ink);
+}
+.hx-mock-repo-navico {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hx-mock-repo-navlabel {
+  flex: 1;
+  min-width: 0;
+}
+.hx-mock-repo-navbadge {
+  flex: 0 0 auto;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--hx-muted);
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hx-mock-repo-files {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--hx-border);
+}
+.hx-mock-repo-files-head {
+  padding: 10px 12px;
+  font-weight: 700;
+  color: var(--hx-ink);
+  border-bottom: 1px solid var(--hx-line);
+}
+.hx-mock-repo-files-list {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.hx-mock-repo-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  color: var(--hx-muted);
+}
+.hx-mock-repo-file.is-active {
+  background: rgba(255, 255, 255, 0.06);
+}
+.hx-mock-repo-chev {
+  flex: 0 0 auto;
+  width: 10px;
+  text-align: center;
+  color: var(--hx-muted);
+}
+.hx-mock-repo-fico {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hx-mock-repo-file.is-dir .hx-mock-repo-fico {
+  color: #d9b34a;
+}
+.hx-mock-repo-file.is-file .hx-mock-repo-fico {
+  color: var(--hx-muted);
+}
+.hx-mock-repo-fn {
+  flex: 1;
+  min-width: 0;
+  color: var(--hx-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hx-mock-repo-file.is-dir .hx-mock-repo-fn {
+  font-weight: 600;
+}
+.hx-mock-repo-fsz {
+  flex: 0 0 auto;
+  color: var(--hx-muted);
+  font-size: 10.5px;
+}
+.hx-mock-repo-code {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.hx-mock-repo-code-head {
+  padding: 10px 14px;
+  font-weight: 700;
+  color: var(--hx-ink);
+  border-bottom: 1px solid var(--hx-line);
+}
+.hx-mock-repo-code-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 12px 16px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #c9d6ef;
+  white-space: pre;
+}
+
+/* Meet — calendar view */
+.hx-mock-cal-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #d4def2;
+}
+
+/* Meet — week scheduler */
+.hx-mock-week {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+}
+.hx-mock-week-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.hx-mock-week-views {
+  display: flex;
+  gap: 4px;
+}
+.hx-mock-week-views span {
+  font-size: 12px;
+  color: var(--hx-muted);
+  padding: 4px 11px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+}
+.hx-mock-week-views span.is-active {
+  color: #dbeafe;
+  background: rgba(56, 189, 248, 0.14);
+  border-color: var(--hx-border);
+}
+.hx-mock-week-head {
+  display: grid;
+  grid-template-columns: 44px repeat(5, 1fr);
+}
+.hx-mock-week-dayhead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 0 6px;
+}
+.hx-mock-week-dayhead b {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--hx-muted);
+}
+.hx-mock-week-dayhead span {
+  font-size: 15px;
+  font-weight: 600;
+  color: #d4def2;
+}
+.hx-mock-week-body {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.hx-mock-week-times {
+  display: flex;
+  flex-direction: column;
+}
+.hx-mock-week-times span {
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 8px;
+  font-size: 11px;
+  color: var(--hx-muted);
+  box-sizing: border-box;
+}
+.hx-mock-week-cols {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border-left: 1px solid var(--hx-line);
+}
+.hx-mock-week-col {
+  position: relative;
+  border-right: 1px solid var(--hx-line);
+}
+.hx-mock-week-slot {
+  display: block;
+  border-bottom: 1px solid var(--hx-line);
+  box-sizing: border-box;
+}
+.hx-mock-event {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  border-radius: 7px;
+  padding: 5px 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.hx-mock-event b {
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hx-mock-event > span {
+  font-size: 10px;
+  opacity: 0.85;
+}
+.hx-mock-event.blue {
+  background: rgba(37, 99, 235, 0.34);
+  border-left: 3px solid #2563eb;
+  color: #dbe7ff;
+}
+.hx-mock-event.green {
+  background: rgba(34, 197, 94, 0.26);
+  border-left: 3px solid #22c55e;
+  color: #d7f7e3;
+}
+.hx-mock-event.purple {
+  background: rgba(167, 139, 250, 0.3);
+  border-left: 3px solid #a78bfa;
+  color: #ece6ff;
+}
+.hx-mock-event.amber {
+  background: rgba(245, 158, 11, 0.26);
+  border-left: 3px solid #f59e0b;
+  color: #ffe9c7;
+}
+
+/* Drive */
+.hx-mock-files {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+.hx-mock-file {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 11px;
+  border: 1px solid var(--hx-border);
+  background: rgba(255, 255, 255, 0.03);
+  min-width: 0;
+}
+.hx-mock-fico {
+  width: 28px;
+  height: 34px;
+  border-radius: 5px;
+  background: linear-gradient(
+    135deg,
+    rgba(56, 189, 248, 0.4),
+    rgba(37, 99, 235, 0.3)
+  );
+}
+.hx-mock-fname {
+  font-size: 12.5px;
+  color: #d4def2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hx-mock-fsize {
+  font-size: 11px;
+  color: var(--hx-muted);
+}
+
+/* Notes */
+.hx-mock-notes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.hx-mock-note {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 11px;
+  border: 1px solid var(--hx-border);
+  background: rgba(255, 255, 255, 0.03);
+}
+.hx-mock-note strong {
+  font-size: 13px;
+  color: #e2e9f7;
+  font-weight: 600;
+}
+.hx-mock-noteline {
+  height: 7px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.07);
+  width: 90%;
+}
+.hx-mock-noteline:last-child {
+  width: 58%;
+}
+
+/* Tasks */
+.hx-mock-tasks {
+  display: flex;
+  flex-direction: column;
+}
+.hx-mock-task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 6px;
+  border-bottom: 1px solid var(--hx-line);
+}
+.hx-mock-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 1.5px solid var(--hx-border);
+  flex: 0 0 auto;
+}
+.hx-mock-check.is-done {
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  border-color: transparent;
+}
+.hx-mock-tasklabel {
+  font-size: 13px;
+  color: #cdd8ef;
+}
+.hx-mock-tasklabel.is-done {
+  color: var(--hx-muted);
+  text-decoration: line-through;
+}
+
+/* AI */
+.hx-mock-ai {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hx-mock-ai-q {
+  align-self: flex-end;
+  max-width: 70%;
+  padding: 9px 13px;
+  border-radius: 13px;
+  border-bottom-right-radius: 4px;
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  color: #fff;
+  font-size: 13px;
+}
+.hx-mock-ai-a {
+  align-self: flex-start;
+  max-width: 88%;
+  padding: 11px 14px;
+  border-radius: 13px;
+  border-bottom-left-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--hx-border);
+  color: #c9d6ef;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.hx-mock-ai-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+.hx-mock-ai-input {
+  flex: 1;
+  height: 34px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--hx-border);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  color: var(--hx-muted);
+  font-size: 12.5px;
+  box-sizing: border-box;
+}
+.hx-mock-ai-send {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  flex: 0 0 auto;
+}
+
+/* ---------- CHIPS ---------- */
+.hx-chips {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 40px auto 0;
+  max-width: 860px;
+}
+.hx-chip {
+  font-size: 0.84rem;
+  /* Themeable muted ink (not a hardcoded light lavender, which was invisible on
+     the light-pinned marketing surface). Tracks light/dark via --hx-muted. */
+  color: var(--hx-muted);
+  padding: 7px 14px;
+  border-radius: 999px;
+  /* A solid light fill + a clearer hairline border so the pills read as defined
+     chips. --hx-glass (3% alpha) left them looking like faint, dim blocks. */
+  border: 1px solid rgba(20, 40, 90, 0.16);
+  background: var(--color-surface-soft);
+}
+
+/* ---------- SECTION SCAFFOLD ---------- */
+.hx-section {
+  padding: 70px 0 10px;
+}
+.hx-section-head {
+  max-width: 680px;
+  margin: 0 auto 40px;
+  text-align: center;
+}
+.hx-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--hx-cyan);
+  margin: 0 0 12px;
+}
+.hx-section-head h2 {
+  font-size: clamp(1.9rem, 3.6vw, 2.7rem);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+.hx-section-sub {
+  margin: 16px auto 0;
+  max-width: 580px;
+  color: var(--hx-muted);
+  font-size: 1.05rem;
+}
+
+/* ---------- BENTO ---------- */
+.hx-bento {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+.hx-bento-card {
+  position: relative;
+  border-radius: 16px;
+  border: 1px solid var(--hx-border);
+  background: var(--hx-glass);
+  padding: 26px;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    background 0.18s ease;
+}
+.hx-bento-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(56, 189, 248, 0.45);
+  background: var(--hx-glass-strong);
+}
+.hx-bento-lead {
+  grid-row: span 2;
+}
+.hx-bento-wide {
+  grid-column: 1 / -1;
+}
+.hx-bento-icon {
+  display: inline-flex;
+  width: 46px;
+  height: 46px;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  border-radius: 12px;
+  border: 1px solid var(--hx-border);
+  background: linear-gradient(
+    135deg,
+    rgba(56, 189, 248, 0.16),
+    rgba(37, 99, 235, 0.1)
+  );
+  margin-bottom: 16px;
+}
+.hx-bento-card h3 {
+  margin: 0 0 10px;
+  font-size: 1.28rem;
+}
+.hx-bento-card p {
+  margin: 0;
+  color: var(--hx-muted);
+  line-height: 1.6;
+}
+.hx-bento-list {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hx-bento-list li {
+  position: relative;
+  padding-left: 24px;
+  color: var(--hx-muted);
+  font-size: 0.95rem;
+}
+.hx-bento-list li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--hx-cyan);
+  font-weight: 700;
+}
+
+/* ---------- INTEGRATIONS ---------- */
+.hx-integrations {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+  gap: 16px;
+}
+.hx-integration {
+  text-align: left;
+  border-radius: 14px;
+  border: 1px solid var(--hx-border);
+  background: var(--hx-glass);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hx-integration-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hx-integration-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--hx-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.hx-integration-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.hx-integration-name {
+  font-weight: 700;
+  color: var(--hx-ink);
+}
+.hx-integration-status {
+  font-size: 0.8rem;
+  color: var(--hx-muted);
+}
+.hx-integration-status.is-enabled {
+  color: #16a34a;
+  font-weight: 600;
+}
+.hx-integration-desc {
+  margin: 0;
+  color: var(--hx-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* ---------- ROLES ---------- */
+.hx-roles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.hx-role {
+  border-radius: 14px;
+  border: 1px solid var(--hx-border);
+  background: var(--hx-glass);
+  padding: 24px 20px;
+  transition:
+    transform 0.16s ease,
+    border-color 0.16s ease;
+}
+.hx-role:hover {
+  transform: translateY(-3px);
+  border-color: rgba(56, 189, 248, 0.4);
+}
+.hx-role-emoji {
+  font-size: 1.7rem;
+}
+.hx-role h3 {
+  margin: 12px 0 8px;
+  font-size: 1.12rem;
+}
+.hx-role p {
+  margin: 0;
+  color: var(--hx-muted);
+  font-size: 0.95rem;
+}
+
+/* ---------- CTA BAND ---------- */
+.hx-cta-band {
+  position: relative;
+  margin: 80px 0 20px;
+  padding: 64px 28px;
+  border-radius: 22px;
+  border: 1px solid var(--hx-border);
+  background: linear-gradient(
+    135deg,
+    rgba(37, 99, 235, 0.16),
+    rgba(56, 189, 248, 0.1)
+  );
+  text-align: center;
+  overflow: hidden;
+}
+.hx-cta-glow {
+  position: absolute;
+  inset: auto -10% -60% -10%;
+  height: 320px;
+  background: radial-gradient(
+    600px 280px at 50% 100%,
+    rgba(56, 189, 248, 0.32),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+.hx-cta-band h2 {
+  position: relative;
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+  margin: 0;
+}
+.hx-cta-band p {
+  position: relative;
+  color: var(--hx-muted);
+  margin: 14px 0 0;
+  font-size: 1.1rem;
+}
+.hx-cta-actions {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 28px;
+  flex-wrap: wrap;
+}
+
+/* ---------- PRICING wrapper ---------- */
+.hx-pricing {
+  padding-top: 70px;
+}
+
+/* ---------- FAQ (single source of truth) ----------
+   Merged from the former duplicate `.faq-*` block higher up in this file. The
+   winning values stay here (this block came last in source order, so it already
+   beat the earlier one); the earlier block's non-overlapping properties
+   (the margins, font-sizes, max-width, font-weight) are folded in below. Kept at
+   this position so the relationship with the `@media` overrides above is
+   unchanged. */
+.faq-section {
+  padding: 80px 0 40px;
+  background: transparent;
+}
+.faq-header {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 40px;
+}
+.faq-header h2 {
+  margin: 0 0 12px;
+  font-size: clamp(1.9rem, 3.4vw, 2.5rem);
+  color: var(--hx-ink);
+}
+.faq-header p {
+  margin: 0;
+  font-size: 18px;
+  color: var(--hx-muted);
+}
+.faq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.faq-item {
+  border-radius: 14px;
+  border: 1px solid var(--hx-border);
+  background: var(--hx-glass);
+  padding: 22px 24px;
+}
+.faq-item h3 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  color: var(--hx-ink);
+  font-weight: 700;
+}
+.faq-item p {
+  margin: 0;
+  font-size: 16px;
+  color: var(--hx-muted);
+  line-height: 1.55;
+}
+
+/* The marketing surface is pinned LIGHT for every theme (see .public-home),
+   but the legacy `:root[data-theme="dark"] .faq-*` rules above still fire when
+   a dark app theme is active — forcing dark cards and, worse, using BORDER
+   tokens (--color-input-border / --color-surface-tint-cool) as text colors,
+   which washes the FAQ out. Re-assert the intended light, high-contrast hx
+   styling here with enough specificity to beat those overrides. */
+:root[data-theme="dark"] .public-home .faq-header h2,
+:root[data-theme="dark"] .public-home .faq-item h3 {
+  color: var(--hx-ink);
+}
+:root[data-theme="dark"] .public-home .faq-header p,
+:root[data-theme="dark"] .public-home .faq-item p {
+  color: var(--hx-muted);
+}
+:root[data-theme="dark"] .public-home .faq-item {
+  background: var(--hx-glass);
+  border-color: var(--hx-border);
+  box-shadow: none;
+}
+
+/* ---------- FOOTER (restyle existing classes) ---------- */
+.public-home-footer {
+  margin-top: 44px;
+  border-top: 1px solid var(--hx-border);
+  /* Transparent over the page surface so the footer blends into the section
+     above instead of showing a hard gray band/seam. The hairline top border is
+     the only divider. */
+  background: transparent;
+}
+/* `.public-home-footer-grid`, `.public-home-footer-social h2`,
+   `.public-home-social-links a` and its `:hover` were merged into their original
+   blocks higher in this file. The `.public-home …!important` overrides below and
+   the media-entangled `.public-home-footer` / `-footer-legal` rules stay here. */
+.public-home .public-home-footer-brand button {
+  color: var(--hx-ink) !important;
+}
+.public-home .public-home-footer-column button {
+  color: var(--hx-ink) !important;
+  font-weight: 600;
+}
+.public-home .public-home-footer-column button:hover {
+  color: var(--hx-cyan) !important;
+}
+.public-home-footer-legal {
+  color: var(--hx-muted);
+  /* Separated by space, not a short floating rule. The previous border-top only
+     spanned the centered inner width, reading as a stray line. */
+  margin-top: 36px;
+  padding-top: 20px;
+  font-size: 15px;
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 900px) {
+  .hx-bento,
+  .hx-roles,
+  .faq-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hx-bento-lead {
+    grid-row: auto;
+  }
+  .hx-mock-side {
+    display: none;
+  }
+  .hx-mock-body {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .hx-bento,
+  .hx-roles,
+  .faq-grid {
+    grid-template-columns: 1fr;
+  }
+  .hx-hero {
+    padding-top: 60px;
+  }
+}
+
+/* Phone tightening: trim horizontal padding and let the hero mock breathe in
+   its single-column (sidebar-hidden ≤900px) form. */
+@media (max-width: 480px) {
+  .public-home-main {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .hx-section,
+  .hx-cta-band {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .hx-mock {
+    margin-top: 36px;
+  }
+  .hx-mock-main {
+    padding: 12px 12px;
+  }
+  .hx-mock-body {
+    min-height: 460px;
+  }
+  .hx-mock-screen {
+    height: 420px;
+  }
+  .hx-mock-week-times span,
+  .hx-mock-event b {
+    font-size: 11px;
+  }
+  .hx-mock-event > span {
+    font-size: 9px;
+  }
+}

@@ -1,0 +1,256 @@
+.scim-tokens-page {
+  padding: 24px;
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--text-color, var(--color-text-primary));
+  /* The page host (.split-pane-body) is overflow:hidden and stretches this
+     page to its height — so the page must own its own vertical scroll, or
+     tall content is clipped with no scrollbar. */
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.scim-tokens-header h1 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.scim-tokens-header p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+  max-width: 640px;
+}
+
+.scim-tokens-header code {
+  background: var(--color-border);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.scim-banner {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.scim-banner.error {
+  background: var(--color-danger-soft-strong);
+  color: var(--color-danger-strong);
+  border: 1px solid var(--color-danger-border);
+}
+
+.scim-banner.success {
+  background: var(--color-success-soft-tint);
+  color: var(--color-success-darker);
+  border: 1px solid var(--color-success-border);
+}
+
+.scim-reveal {
+  padding: 14px 16px;
+  background: var(--color-warning-soft-pale);
+  color: var(--color-warning-darker);
+  border: 1px solid var(--color-warning-soft-amber);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scim-reveal code {
+  display: block;
+  background: var(--color-surface);
+  border: 1px dashed var(--color-warning-deep);
+  padding: 8px 10px;
+  border-radius: 6px;
+  word-break: break-all;
+  user-select: all;
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+}
+
+.scim-reveal small {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.scim-reveal button {
+  align-self: flex-start;
+  background: var(--color-surface);
+  border: 1px solid var(--color-warning-deep);
+  border-radius: 6px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+
+.scim-create {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.scim-create form {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.scim-create label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  color: var(--color-text-muted);
+  gap: 4px;
+}
+
+.scim-create input {
+  padding: 8px 10px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.scim-create button {
+  padding: 8px 14px;
+  background: var(--color-primary-action);
+  color: var(--color-on-primary);
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scim-create button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.scim-list,
+.scim-fineprint {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+
+.scim-list h2,
+.scim-fineprint h2 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.scim-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.scim-table th,
+.scim-table td {
+  text-align: left;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.scim-table th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-text-muted);
+  background: var(--color-surface-tint);
+}
+
+.scim-table code {
+  background: var(--color-surface-hover);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.scim-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.scim-pill.ok {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+.scim-pill.error {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+}
+
+.scim-btn {
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.scim-btn.danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+  border-color: var(--color-danger-border);
+}
+
+.scim-empty,
+.scim-muted {
+  padding: 20px 12px;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.scim-fineprint ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.scim-fineprint li {
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.scim-fineprint code {
+  background: var(--color-border);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+html[data-theme="dark"] .scim-tokens-page {
+  --text-color: var(--color-border);
+}
+html[data-theme="dark"] .scim-create,
+html[data-theme="dark"] .scim-list,
+html[data-theme="dark"] .scim-fineprint {
+  background: var(--color-text-ink);
+  border-color: var(--color-text-secondary);
+}
+html[data-theme="dark"] .scim-table th {
+  background: var(--color-text-primary);
+  color: var(--color-input-border-strong);
+}
+html[data-theme="dark"] .scim-table code,
+html[data-theme="dark"] .scim-fineprint code,
+html[data-theme="dark"] .scim-tokens-header code {
+  background: var(--color-text-primary);
+  color: var(--color-border);
+}

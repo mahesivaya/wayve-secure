@@ -1,0 +1,197 @@
+.integrations-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.integration-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 12px);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.integration-tile:hover:not(:disabled) {
+  border-color: var(--color-primary-action);
+  transform: translateY(-1px);
+}
+
+.integration-tile:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.integration-tile-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.integration-tile-icon {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+.integration-tile-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.integration-tile-name {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.integration-tile-status {
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Connected reads as a filled pill rather than a line of coloured text, so a
+   glance down the grid separates the wired-up services from the rest. */
+.integration-tile-status--enabled {
+  align-self: flex-start;
+  padding: 1px 8px 1px 6px;
+  border-radius: var(--radius-pill, 999px);
+  font-weight: 600;
+  color: var(--color-success-strong, #15803d);
+  background: var(--color-success-soft, #dcfce7);
+  border: 1px solid var(--color-success-border, #86efac);
+}
+
+.integration-tile-dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--color-success, #16a34a);
+}
+
+/* A green edge on the whole tile, so the connected ones are findable without
+   reading any labels. Left border only — a full ring competes with the hover
+   and focus states. */
+.integration-tile--connected {
+  border-left: 3px solid var(--color-success, #16a34a);
+}
+
+.integration-tile-status--available {
+  color: var(--color-primary-action, #2563eb);
+}
+
+.integration-tile-status--soon,
+.integration-tile-status--enterprise {
+  color: var(--color-text-muted);
+}
+
+/* Dark mode: the light-green pill would glare, so tint the surface instead and
+   let the text carry the colour. */
+@media (prefers-color-scheme: dark) {
+  .integration-tile-status--enabled {
+    color: var(--color-success, #4ade80);
+    background: rgb(22 163 74 / 18%);
+    border-color: rgb(22 163 74 / 45%);
+  }
+}
+
+:root[data-theme="dark"] .integration-tile-status--enabled {
+  color: var(--color-success, #4ade80);
+  background: rgb(22 163 74 / 18%);
+  border-color: rgb(22 163 74 / 45%);
+}
+
+.integration-tile-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.integrations-error {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--color-danger-strong, #b91c1c);
+}
+
+/* Formal explainer: the AI assistant supports MCP. Shown to everyone; the
+   footer adapts to whether the viewer may actually connect a server. */
+.integrations-info {
+  text-align: left;
+}
+
+.integrations-info-text {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--color-text-secondary, var(--color-text-muted));
+  max-width: 70ch;
+}
+
+.integrations-info-foot {
+  margin-top: 14px;
+}
+
+.integrations-info-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--color-primary-action);
+  border-radius: var(--radius-md, 10px);
+  background: var(--color-primary-action);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.integrations-info-btn:hover {
+  opacity: 0.9;
+}
+
+/* Inline GitHub connect panel (OAuth) on the Integrations page. */
+.github-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.github-panel-status {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.github-panel-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.integrations-info-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface-hover, var(--color-surface));
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}

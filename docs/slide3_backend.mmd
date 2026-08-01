@@ -1,0 +1,42 @@
+---
+title: "Slide 3 — Backend & Data Layer"
+---
+flowchart LR
+    IN([Request from frontend<br/>REST or WebSocket]):::start --> BE[Actix backend :8080<br/>main.rs · app_routes]:::backend
+
+    BE --> SEC[security/<br/>jwt.rs · oauth.rs · encryption.rs]:::process
+    SEC --> MID[middleware/<br/>auth · logger · metrics · rate_limit<br/>+ Cors]:::process
+    MID --> ROUTE{Route type?}:::decision
+
+    ROUTE -- REST /api/* --> HANDLERS[Feature handlers<br/>email · chat · scheduler · drive<br/>notes · ai · routes/auth · user · account]:::process
+    ROUTE -- WS --> WSACTORS[WebSocket actors<br/>chat_ws · call_ws]:::process
+    ROUTE -- /uploads --> STATIC[actix_files::Files<br/>./uploads listing]:::process
+
+    HANDLERS --> CACHE{Cache<br/>hit?}:::decision
+    WSACTORS --> CACHE
+    CACHE -- Yes --> REDIS[(Redis<br/>cache.rs)]:::store
+    CACHE -- No --> DB[(Postgres via sqlx<br/>users · email_accounts · emails<br/>messages · message_recipients<br/>meetings · notes · files)]:::store
+
+    REDIS --> RESP[Build JSON / WS frame<br/>+ tracing logs<br/>observability/logger.rs · devlog.rs]:::process
+    DB --> RESP
+
+    BE -.->|spawn at startup| SYNC[start_sync_worker<br/>email/sync.rs · every 30s exp backoff]:::worker
+    BE -.->|spawn at startup| BODY[start_body_worker<br/>email/body_worker.rs]:::worker
+
+    SYNC --> GMAIL[(Google Gmail API)]:::ext
+    BODY --> GMAIL
+    HANDLERS --> GCAPI[(Google Calendar API)]:::ext
+    HANDLERS --> ZMAPI[(Zoom API)]:::ext
+    HANDLERS --> LLM[(LLM provider)]:::ext
+    STATIC --> DISK[(./uploads disk)]:::store
+
+    RESP --> OUT([Response back to<br/>App.tsx lazy page]):::endgood
+
+    classDef start fill:#1f9bd6,stroke:#0d7ab0,color:#fff,rx:24,ry:24
+    classDef process fill:#1f9bd6,stroke:#0d7ab0,color:#fff,rx:8,ry:8
+    classDef decision fill:#f5a623,stroke:#c97f0a,color:#fff
+    classDef backend fill:#1565c0,stroke:#0d47a1,color:#fff,rx:8,ry:8
+    classDef worker fill:#7e57c2,stroke:#4527a0,color:#fff,rx:8,ry:8
+    classDef store fill:#455a64,stroke:#263238,color:#fff,rx:8,ry:8
+    classDef ext fill:#26a69a,stroke:#00695c,color:#fff,rx:8,ry:8
+    classDef endgood fill:#f5a623,stroke:#c97f0a,color:#fff,rx:24,ry:24

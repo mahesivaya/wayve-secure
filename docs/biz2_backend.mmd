@@ -1,0 +1,40 @@
+---
+title: "Backend — How the system handles a request"
+---
+flowchart LR
+    A([Incoming request]):::start --> B[Verify identity<br/>and permissions]:::process
+    B --> C{Allowed?}:::decision
+    C -- No --> D([Reject the request]):::endbad
+    C -- Yes --> E{What kind<br/>of request?}:::decision
+
+    E -- Quick lookup --> F[Check fast<br/>memory cache]:::process
+    F --> G{Found?}:::decision
+    G -- Yes --> R
+    G -- No --> H
+
+    E -- Action or save --> H[Read or update<br/>the database]:::process
+    E -- Live conversation --> I[Open a live<br/>connection]:::process
+    E -- File upload or<br/>download --> J[Use file storage]:::process
+
+    H --> K{Needs an<br/>outside service?}:::decision
+    K -- Yes --> L[Talk to email,<br/>calendar, video,<br/>or AI service]:::ext
+    K -- No --> R
+    L --> R
+
+    I --> R
+    J --> R
+
+    R[Prepare the response<br/>and record activity]:::process --> Z([Send result<br/>back to the user]):::endgood
+
+    A -. always running .-> W1[Sync inbox<br/>in the background]:::worker
+    A -. always running .-> W2[Fetch full message<br/>contents in the background]:::worker
+    W1 --> L
+    W2 --> L
+
+    classDef start fill:#1f9bd6,stroke:#0d7ab0,color:#fff,rx:24,ry:24
+    classDef process fill:#1f9bd6,stroke:#0d7ab0,color:#fff,rx:8,ry:8
+    classDef decision fill:#f5a623,stroke:#c97f0a,color:#fff
+    classDef ext fill:#26a69a,stroke:#00695c,color:#fff,rx:8,ry:8
+    classDef worker fill:#7e57c2,stroke:#4527a0,color:#fff,rx:8,ry:8
+    classDef endgood fill:#f5a623,stroke:#c97f0a,color:#fff,rx:24,ry:24
+    classDef endbad fill:#e53935,stroke:#b71c1c,color:#fff,rx:24,ry:24

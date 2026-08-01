@@ -1,0 +1,4 @@
+# Compatibility entry point for local development.
+# Production uses docker-compose.prod.yml explicitly.
+include:
+  - docker-compose.dev.yml

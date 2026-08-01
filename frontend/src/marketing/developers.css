@@ -1,0 +1,535 @@
+.dev-portal {
+  color: var(--color-text-primary);
+  background: var(--color-surface-tint);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.dev-header {
+  min-height: 68px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 24px;
+  padding: 0 32px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.dev-header-brand,
+.dev-footer-brand a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text-primary);
+  text-decoration: none;
+  font-size: 24px;
+  font-weight: 850;
+  line-height: 1;
+}
+
+.dev-header-logo {
+  width: 26px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: var(--color-primary-action);
+  color: var(--color-on-primary);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.dev-header-nav,
+.dev-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.dev-header-nav {
+  justify-content: center;
+}
+
+.dev-header-nav a,
+.dev-header-actions a {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dev-header-nav a:hover,
+.dev-header-actions a:hover,
+.dev-header-nav a[aria-current="page"] {
+  color: var(--color-primary-action);
+}
+
+.dev-header-primary {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--color-primary-action);
+  color: var(--color-on-primary) !important;
+}
+
+.dev-header-primary:hover {
+  filter: brightness(1.05);
+}
+
+.dev-hero {
+  background: linear-gradient(
+    135deg,
+    var(--color-surface-deep),
+    var(--color-accent-blue-deep)
+  );
+  color: var(--color-surface-tint);
+  padding: 64px 24px;
+}
+
+.dev-hero-inner {
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+.dev-hero h1 {
+  font-size: 36px;
+  margin: 0 0 12px;
+}
+
+.dev-hero p {
+  font-size: 16px;
+  max-width: 720px;
+  color: var(--color-input-border);
+  line-height: 1.6;
+}
+
+.dev-hero code {
+  background: rgb(255, 255, 255, 0.12);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.dev-hero-cta {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+.dev-btn {
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  background: rgb(255, 255, 255, 0.12);
+  color: var(--color-surface-tint);
+  border: 1px solid rgb(255, 255, 255, 0.3);
+}
+
+.dev-btn:hover {
+  background: rgb(255, 255, 255, 0.2);
+}
+
+.dev-btn.primary {
+  background: var(--color-primary-action);
+  border-color: var(--color-primary-action);
+}
+
+.dev-btn.primary:hover {
+  filter: brightness(1.05);
+}
+
+.dev-section {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+
+.dev-section h2 {
+  font-size: 22px;
+  margin: 0 0 14px;
+  font-weight: 700;
+}
+
+.dev-muted {
+  color: var(--color-text-slate-mid);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 16px;
+}
+
+.dev-steps {
+  margin: 0 0 18px;
+  padding-left: 22px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.dev-steps code {
+  background: var(--color-border);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.dev-code {
+  margin: 0;
+  padding: 14px 18px;
+  background: var(--color-surface-deep);
+  color: var(--color-surface-tint-slate);
+  border-radius: 8px;
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow: auto;
+}
+
+.dev-tutorial-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.dev-tutorial {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 18px 22px;
+}
+
+.dev-tutorial-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.dev-tutorial-head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  scroll-margin-top: 24px;
+}
+
+.dev-tutorial-meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dev-tutorial-meta code {
+  font-size: 11px;
+  background: var(--color-accent-indigo-soft);
+  color: var(--color-accent-indigo-deep);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.dev-tutorial-goal {
+  font-size: 13px;
+  color: var(--color-text-slate-mid);
+  margin: 0 0 14px;
+}
+
+.dev-tutorial-step {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.dev-tutorial-step:last-child {
+  margin-bottom: 0;
+}
+
+.dev-tutorial-stepnum {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--color-primary-action);
+  color: var(--color-on-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.dev-tutorial-step p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--color-text-ink);
+  line-height: 1.5;
+}
+
+.dev-scope-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.dev-scope {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dev-scope code {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-surface-deep);
+}
+
+.dev-scope-group {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-accent-indigo-soft);
+  color: var(--color-accent-indigo-deep);
+  font-weight: 600;
+}
+
+.dev-scope-write .dev-scope-group {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+.dev-scope-realtime .dev-scope-group {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+.dev-scope-privileged .dev-scope-group {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+}
+
+.dev-scope p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.dev-loader {
+  text-align: center;
+  padding: 60px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.dev-banner {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+  border: 1px solid var(--color-danger-border);
+  font-size: 13px;
+}
+
+.dev-redoc {
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.dev-footer {
+  padding: 56px 32px 34px;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-slate-mid);
+  font-size: 14px;
+}
+
+.dev-footer-grid {
+  display: grid;
+  grid-template-columns: 1.2fr repeat(3, minmax(140px, 0.8fr)) 0.7fr;
+  gap: 40px;
+  max-width: 1180px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.dev-footer-brand p {
+  max-width: 280px;
+  margin: 14px 0 0;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.dev-footer-column,
+.dev-footer-social {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.dev-footer-column h2,
+.dev-footer-social h2 {
+  margin: 0 0 4px;
+  color: var(--color-text-primary);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.dev-footer a,
+.dev-footer-column a {
+  color: var(--color-primary-action);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.dev-footer-column a {
+  color: var(--color-text-slate-mid);
+}
+
+.dev-footer a:hover,
+.dev-footer-column a:hover {
+  color: var(--color-primary-action-hover);
+}
+
+.dev-social-links {
+  display: grid;
+  grid-template-columns: repeat(2, 30px);
+  gap: 10px;
+}
+
+.dev-social-links a {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--color-surface-hover);
+  color: var(--color-text-slate-mid);
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.dev-footer-bottom {
+  max-width: 1180px;
+  margin: 48px auto 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  color: var(--color-input-border-strong);
+}
+
+.dev-footer-bottom p {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .dev-header {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 16px 22px;
+  }
+
+  .dev-header-nav {
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .dev-header-actions {
+    justify-content: flex-start;
+  }
+
+  .dev-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dev-footer-bottom {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 560px) {
+  .dev-header-nav,
+  .dev-header-actions {
+    flex-wrap: wrap;
+  }
+
+  .dev-footer {
+    padding: 42px 22px 30px;
+  }
+
+  .dev-footer-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
+/* Dark theme: render every dev-portal panel on the app's dark surfaces with
+   light ink. The previous rules flipped panels to a WHITE background (via the
+   `--color-text-primary` text token) and colored page text with the DARK
+   `--color-border` (#24385f), leaving section headings, step lists and
+   paragraphs dark-on-dark = invisible. */
+html[data-theme="dark"] .dev-portal {
+  background: var(--color-surface-deepest);
+  color: var(--color-text-ink);
+}
+/* The code blocks sit on an always-dark surface (--color-surface-deep), but
+   their text token (--color-surface-tint-slate) flips to dark navy in dark
+   theme → dark-on-dark. Force light ink here. */
+html[data-theme="dark"] .dev-code {
+  color: var(--color-text-ink);
+}
+html[data-theme="dark"] .dev-header {
+  background: var(--color-surface);
+  border-bottom-color: var(--color-border);
+}
+html[data-theme="dark"] .dev-header-brand,
+html[data-theme="dark"] .dev-footer-brand a,
+html[data-theme="dark"] .dev-header-nav a,
+html[data-theme="dark"] .dev-header-actions a,
+html[data-theme="dark"] .dev-footer-column h2,
+html[data-theme="dark"] .dev-footer-social h2 {
+  color: var(--color-text-primary);
+}
+html[data-theme="dark"] .dev-muted {
+  color: var(--color-text-slate-soft);
+}
+html[data-theme="dark"] .dev-scope,
+html[data-theme="dark"] .dev-footer,
+html[data-theme="dark"] .dev-redoc {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+}
+html[data-theme="dark"] .dev-scope code {
+  color: var(--color-text-primary);
+}
+html[data-theme="dark"] .dev-steps code {
+  background: var(--color-surface-deep);
+  color: var(--color-text-ink);
+}
+html[data-theme="dark"] .dev-footer-brand p,
+html[data-theme="dark"] .dev-footer-column a,
+html[data-theme="dark"] .dev-footer-bottom {
+  color: var(--color-text-slate-soft);
+}
+html[data-theme="dark"] .dev-social-links a {
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}

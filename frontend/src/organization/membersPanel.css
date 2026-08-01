@@ -1,0 +1,278 @@
+.rbac-members-panel {
+  margin-top: 24px;
+  padding: 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.rbac-members-header h2 {
+  margin: 0 0 4px;
+  font-size: var(--text-3xl);
+}
+
+.rbac-members-header p {
+  margin: 0 0 16px;
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+}
+
+.rbac-members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rbac-members-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-surface-cool-pale-bordered);
+  border-radius: var(--radius-md);
+}
+
+.rbac-members-identity {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rbac-members-identity strong {
+  font-size: var(--text-lg);
+}
+
+/* Member name links to the scoped detail page. Styled to read as the name
+   (inherits weight/size) but signals interactivity on hover. */
+.rbac-members-name-link {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-text-primary);
+  text-decoration: none;
+  width: fit-content;
+}
+
+.rbac-members-name-link:hover {
+  color: var(--color-primary, #2563eb);
+  text-decoration: underline;
+}
+
+.rbac-members-identity span {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rbac-members-row select {
+  padding: 6px 8px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.rbac-members-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rbac-delete-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--color-danger-border);
+  background: var(--color-surface);
+  color: var(--color-danger);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rbac-delete-btn:hover {
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger-strong-soft);
+}
+
+.rbac-delete-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.rbac-members-role {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.rbac-members-empty,
+.rbac-members-error {
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
+}
+
+.rbac-members-error {
+  color: var(--color-danger);
+}
+
+/* ---- Create new user (admin flow) ---- */
+
+.rbac-members-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.rbac-create-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--color-primary-action);
+  background: var(--color-primary-action);
+  color: var(--color-surface);
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rbac-create-btn:hover {
+  background: var(--color-primary-action-hover);
+}
+
+.rbac-create-form {
+  display: grid;
+  grid-template-columns: 1fr 200px;
+  gap: 12px 16px;
+  align-items: end;
+  padding: 14px;
+  margin: 12px 0 16px;
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.rbac-create-form label {
+  display: grid;
+  gap: 4px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.rbac-create-form input,
+.rbac-create-form select {
+  padding: 8px 10px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: var(--text-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.rbac-create-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* Step-2 banner naming the inbox the verification code was mailed to. */
+.rbac-create-code-sent {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.rbac-create-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.rbac-create-actions button {
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-primary-action);
+  background: var(--color-primary-action);
+  color: var(--color-surface);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rbac-create-actions button:disabled {
+  background: var(--color-primary-border);
+  border-color: var(--color-primary-border);
+  cursor: default;
+}
+
+.rbac-create-actions .secondary {
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border-color: var(--color-border-muted);
+}
+
+.rbac-create-actions .secondary:hover {
+  background: var(--color-canvas);
+}
+
+/* Temp-password banner — shown once after a successful creation. */
+.rbac-create-result {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 16px;
+  padding: 12px 14px;
+  background: var(--color-success-soft-tint);
+  border: 1px solid var(--color-success-bright);
+  border-radius: var(--radius-md);
+  color: var(--color-success-darker);
+  font-size: var(--text-md);
+}
+
+.rbac-create-password {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rbac-create-password code {
+  padding: 4px 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-sm);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.95rem;
+  color: var(--color-text-primary);
+  user-select: all;
+}
+
+.rbac-create-copy {
+  padding: 4px 10px;
+  border: 1px solid var(--color-success-bright);
+  background: var(--color-surface);
+  color: var(--color-success-darker);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rbac-create-copy:hover {
+  background: var(--color-success-soft-mint);
+}
+
+.rbac-create-dismiss {
+  margin-left: auto;
+  background: none;
+  border: none;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--color-success-darker);
+  cursor: pointer;
+}

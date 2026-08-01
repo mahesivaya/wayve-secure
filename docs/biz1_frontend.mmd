@@ -1,0 +1,35 @@
+---
+title: "Frontend — What the user does"
+---
+flowchart LR
+    A([User opens the app]):::start --> B{Already<br/>signed in?}:::decision
+    B -- No --> C[Sign in or<br/>register]:::process
+    C --> D{Account<br/>recognized?}:::decision
+    D -- No --> E([Show error]):::endbad
+    D -- Yes --> F
+    B -- Yes --> F[Land on home page]:::process
+    F --> G{Choose what<br/>to do}:::decision
+
+    G -- Read or send mail --> H[Email]:::process
+    G -- Talk in real time --> I[Chat]:::process
+    G -- Make a video call --> J[Call]:::process
+    G -- Plan a meeting --> K[Scheduler]:::process
+    G -- Store a file --> L[Drive]:::process
+    G -- Take notes --> M[Notes]:::process
+    G -- Ask the assistant --> N[AI Chat]:::process
+    G -- Manage account --> O[Profile &<br/>Settings]:::process
+
+    H --> Z([See updated screen]):::endgood
+    I --> Z
+    J --> Z
+    K --> Z
+    L --> Z
+    M --> Z
+    N --> Z
+    O --> Z
+
+    classDef start fill:#1f9bd6,stroke:#0d7ab0,color:#fff,rx:24,ry:24
+    classDef process fill:#1f9bd6,stroke:#0d7ab0,color:#fff,rx:8,ry:8
+    classDef decision fill:#f5a623,stroke:#c97f0a,color:#fff
+    classDef endgood fill:#f5a623,stroke:#c97f0a,color:#fff,rx:24,ry:24
+    classDef endbad fill:#e53935,stroke:#b71c1c,color:#fff,rx:24,ry:24

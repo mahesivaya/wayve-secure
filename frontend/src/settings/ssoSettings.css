@@ -1,0 +1,283 @@
+.sso-settings {
+  /* Fill the full page width instead of a narrow centered column. */
+  max-width: none;
+  width: 100%;
+  margin: 24px 0;
+  padding: 0 32px 40px;
+  box-sizing: border-box;
+  color: var(--color-accent-indigo-darkest);
+  /* #root sets text-align: center — reset so the form reads left-aligned. */
+  text-align: left;
+  /* Own vertical scroll — the page host (.split-pane-body) clips overflow. */
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.sso-settings-header h1 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--color-accent-indigo-darker);
+}
+
+.sso-settings-header p {
+  margin: 0 0 24px;
+  max-width: 640px;
+  font-size: 13px;
+  color: var(--color-text-slate-deep);
+  line-height: 1.55;
+}
+
+.sso-help-toggle {
+  align-self: flex-start;
+  margin: 0 0 20px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-accent-indigo);
+  background: white;
+  border: 1px solid var(--color-surface-tint-steel);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.sso-help-toggle:hover {
+  background: var(--color-surface-near-white);
+  border-color: var(--color-accent-indigo);
+}
+
+.sso-guide {
+  background: var(--color-surface-tint-blue);
+  border: 1px solid var(--color-info-soft-border);
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin: 0 0 24px;
+}
+
+.sso-guide h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--color-info-text-deep);
+}
+
+.sso-guide ol {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--color-info-text-medium);
+}
+
+.sso-guide a {
+  color: var(--color-accent-indigo);
+  font-weight: 600;
+}
+
+.sso-guide code {
+  background: white;
+  color: var(--color-brand-purple-text-mid);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 12.5px;
+}
+
+.sso-guide-code {
+  display: block;
+  margin-top: 6px;
+  padding: 8px 10px;
+  word-break: break-all;
+}
+
+.sso-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sso-form fieldset {
+  /* Two-column layout so the whole form fits on one screen without the
+     nested scroll block. Collapses to a single column when narrow. */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 20px;
+  border: 1px solid var(--color-surface-tint-cloud);
+  border-radius: 12px;
+  padding: 20px;
+  background: white;
+  margin: 0;
+}
+
+/* Checkboxes (Enforce SSO / Enabled) span the full width below the inputs. */
+.sso-form fieldset > .sso-form-checkbox {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 640px) {
+  .sso-form fieldset {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sso-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.sso-form label > span {
+  font-weight: 600;
+  color: var(--color-accent-indigo-darkest);
+}
+
+.sso-form input[type="text"],
+.sso-form input[type="url"],
+.sso-form input[type="password"] {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--color-surface-tint-steel);
+  background: var(--color-surface-near-white);
+  font-size: 14px;
+  color: var(--color-accent-indigo-darkest);
+}
+
+.sso-form input:focus {
+  outline: none;
+  border-color: var(--color-accent-indigo);
+  background: white;
+  box-shadow: 0 0 0 3px rgb(111, 92, 214, 0.18);
+}
+
+.sso-form small {
+  color: var(--color-text-slate-soft-deeper);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.sso-form code {
+  background: var(--color-brand-purple-text-pale);
+  color: var(--color-brand-purple-text-mid);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 12.5px;
+}
+
+.sso-form-checkbox {
+  flex-direction: row !important;
+  align-items: flex-start;
+  gap: 10px !important;
+}
+
+.sso-form-checkbox input {
+  margin-top: 3px;
+}
+
+.sso-form-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.sso-form-actions button {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  background: var(--color-accent-indigo);
+  color: white;
+}
+
+.sso-form-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sso-form-actions .sso-secondary {
+  background: white;
+  color: var(--color-accent-indigo);
+  border: 1px solid var(--color-surface-tint-steel);
+}
+
+.sso-form-actions .sso-danger {
+  background: white;
+  color: var(--color-danger-vivid);
+  border: 1px solid var(--color-danger-soft-border);
+}
+
+.sso-callback-info {
+  background: var(--color-surface-tint-blue);
+  border: 1px solid var(--color-info-soft-border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-top: 8px;
+}
+
+.sso-callback-info h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--color-info-text-deep);
+}
+
+.sso-callback-info code {
+  display: block;
+  background: white;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.sso-callback-info p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--color-info-text-medium);
+  line-height: 1.5;
+}
+
+.sso-test-result {
+  background: var(--color-success-soft-tint-cool);
+  border: 1px solid var(--color-success-soft-border-cool);
+  border-radius: 10px;
+  padding: 14px 18px;
+}
+
+.sso-test-result h3 {
+  margin: 0 0 8px;
+  color: var(--color-success-text-deep);
+  font-size: 14px;
+}
+
+.sso-test-result dl {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.sso-test-result dt {
+  color: var(--color-success-text-medium);
+  font-weight: 600;
+}
+
+.sso-test-result dd {
+  margin: 0;
+  word-break: break-all;
+  color: var(--color-success-text-strong);
+}
+
+.sso-status {
+  color: var(--color-success-text-deep);
+  margin: 0;
+}
+
+.sso-error {
+  color: var(--color-danger-vivid);
+  margin: 0;
+}

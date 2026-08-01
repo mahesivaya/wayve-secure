@@ -1,0 +1,57 @@
+---
+title: "rwayve — End-to-end business flow"
+---
+flowchart LR
+    U([User]):::start --> SI{Signed<br/>in?}:::decision
+    SI -- No --> AUTH[Sign in or register]:::process
+    AUTH --> OK{Allowed?}:::decision
+    OK -- No --> ERR([Access denied]):::endbad
+    OK -- Yes --> HUB
+    SI -- Yes --> HUB[Home page<br/>with all features]:::process
+
+    HUB --> PICK{Pick a<br/>feature}:::decision
+    PICK --> EM[Email]:::process
+    PICK --> CH[Chat]:::process
+    PICK --> CL[Call]:::process
+    PICK --> SC[Schedule meeting]:::process
+    PICK --> DR[Drive]:::process
+    PICK --> NT[Notes]:::process
+    PICK --> AI[AI assistant]:::process
+    PICK --> PF[Profile]:::process
+
+    EM --> SRV[Application server<br/>handles the request]:::backend
+    CH --> SRV
+    CL --> SRV
+    SC --> SRV
+    DR --> SRV
+    NT --> SRV
+    AI --> SRV
+    PF --> SRV
+
+    SRV --> SEC[Check identity<br/>and permissions]:::process
+    SEC --> DATA[(Customer data,<br/>messages, meetings,<br/>notes, files)]:::store
+    SRV --> CACHE[(Fast cache for<br/>repeat requests)]:::store
+
+    SRV --> EXT[Outside services]:::ext
+    EXT --> G1[Email provider]:::ext
+    EXT --> G2[Calendar provider]:::ext
+    EXT --> G3[Video meeting service]:::ext
+    EXT --> G4[AI provider]:::ext
+
+    SRV -. always running .-> WK[Background sync<br/>keeps inbox up to date]:::worker
+    WK --> G1
+
+    DATA --> RESP[Build the response]:::process
+    CACHE --> RESP
+    EXT --> RESP
+    RESP --> SHOW([User sees the result]):::endgood
+
+    classDef start fill:#1f9bd6,stroke:#0d7ab0,color:#fff,rx:24,ry:24
+    classDef process fill:#1f9bd6,stroke:#0d7ab0,color:#fff,rx:8,ry:8
+    classDef backend fill:#1565c0,stroke:#0d47a1,color:#fff,rx:8,ry:8
+    classDef decision fill:#f5a623,stroke:#c97f0a,color:#fff
+    classDef store fill:#455a64,stroke:#263238,color:#fff,rx:8,ry:8
+    classDef ext fill:#26a69a,stroke:#00695c,color:#fff,rx:8,ry:8
+    classDef worker fill:#7e57c2,stroke:#4527a0,color:#fff,rx:8,ry:8
+    classDef endgood fill:#f5a623,stroke:#c97f0a,color:#fff,rx:24,ry:24
+    classDef endbad fill:#e53935,stroke:#b71c1c,color:#fff,rx:24,ry:24

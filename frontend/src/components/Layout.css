@@ -1,0 +1,2001 @@
+/* =============================
+   🌍 APP LAYOUT
+============================== */
+.app {
+  flex: 1;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin: 0;
+}
+
+/* =============================
+   🔝 HEADER
+============================== */
+.header {
+  /* Track the same themeable surface as the sidebar so the header follows the
+     active/custom theme background instead of a fixed midgray. Text uses the
+     themeable ink token so contrast flips with the surface too. */
+  background: var(--color-surface-soft);
+  color: var(--color-text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 20px;
+  flex-shrink: 0;
+  height: 38px;
+  position: relative;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  /* Never let the brand + sidebar-toggle be squeezed by the search row; the
+     toggle must always keep its full tap target on phones. */
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+/* Sidebar toggle — always visible in the header next to the logo.
+   On wide screens toggles the icon-only rail; on narrow screens
+   opens/closes the sidebar overlay. Box-style outlined icon. */
+.sidebar-toggle-btn {
+  width: 32px;
+  height: 28px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-ink);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.sidebar-toggle-btn:hover {
+  background: var(--color-surface-hover);
+}
+
+.sidebar-toggle-icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* =============================
+   🧠 LOGO
+============================== */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: var(--text-xl);
+  cursor: pointer;
+  /* Use the canonical text colour so the wordmark is always high-contrast
+     against the header background — near-black in light mode, near-white
+     in dark mode. The previous `color: black` looked weak against the
+     dark-mode charcoal header (it resolved to `#1c2030`, almost the same
+     shade as the background) and "Wayve" became hard to read. */
+  color: var(--color-text-primary);
+  letter-spacing: -0.01em;
+}
+
+.logo-mark {
+  display: block;
+  flex: 0 0 auto;
+}
+
+/* The brand mark is a transparent, pure-black PNG. On the light-theme header
+   (lightslategray) black reads fine; on the dark-theme header (navy) flip it to
+   white so it stays visible. Scoped to the header so other placements are
+   unaffected. */
+:root[data-theme="dark"] .header .logo-mark {
+  filter: invert(1) brightness(2);
+}
+
+.logo-word {
+  line-height: 1;
+}
+
+/* Header nav rules removed — app navigation now lives in the left sidebar.
+   See `.sidebar` below. */
+
+/* =============================
+   👤 ACTIONS
+============================== */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Desktop shell only: the profile button at the sidebar bottom that replaces
+   the Settings link. Uses the standard .sidebar-link chrome; the avatar rides
+   in the icon slot and the username truncates rather than overflowing. */
+.sidebar-profile-btn {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  /* It's a real <button> (the web build uses a <Link> here), so strip the UA
+     button chrome — otherwise the default light-gray button background shows
+     through and the near-white label is unreadable on it in dark mode. */
+  appearance: none;
+  background: none;
+  border: none;
+  font-family: inherit;
+}
+
+.sidebar-profile-btn .sidebar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Elevated-session indicator in the header (owner in admin mode). */
+.admin-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-danger, #b54708);
+  background: var(--color-danger-soft, #fff4ed);
+  border: 1px solid var(--color-danger-border, transparent);
+}
+
+.split-hint {
+  font-size: var(--text-sm);
+  color: var(--color-admin-badge-text);
+  background: var(--color-admin-badge-bg);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-admin-badge-border);
+  white-space: nowrap;
+}
+
+/* =============================
+   👤 PROFILE DROPDOWN
+============================== */
+.profile-menu {
+  position: relative;
+}
+
+.profile-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--radius-pill);
+  transition:
+    opacity 0.15s,
+    transform 0.15s;
+}
+
+.profile-trigger:hover .profile-avatar {
+  filter: brightness(1.08);
+  transform: scale(1.05);
+}
+
+.profile-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--color-primary-action);
+  color: var(--color-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-md);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 240px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow:
+    0 10px 25px rgb(0, 0, 0, 0.1),
+    0 4px 6px rgb(0, 0, 0, 0.05);
+  padding: 6px;
+  z-index: 100;
+}
+
+.profile-dropdown-header {
+  padding: 10px 12px 12px;
+  border-bottom: 1px solid var(--color-surface-hover);
+  margin-bottom: 6px;
+}
+
+.profile-dropdown-name {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: var(--text-lg);
+  color: var(--color-text-primary);
+  text-align: left;
+  transition: 0.1s;
+}
+
+.profile-dropdown-item:hover {
+  background: var(--color-surface-hover);
+}
+
+.profile-dropdown-icon {
+  font-size: var(--text-2xl);
+  width: 20px;
+  display: inline-flex;
+  justify-content: center;
+}
+
+.profile-dropdown-divider {
+  height: 1px;
+  background: var(--color-surface-hover);
+  margin: 6px 0;
+}
+
+.profile-dropdown-logout {
+  color: var(--color-danger-hover);
+}
+
+.profile-dropdown-logout:hover {
+  background: var(--color-danger-soft);
+}
+
+/* Web build: the ProfileMenu is mounted at the sidebar bottom instead of the
+   header. The trigger reads as a full-width sidebar row (avatar + email, like
+   the desktop button) and its dropdown opens upward rather than
+   down-from-top-right. Header placement is untouched — all overrides are
+   scoped under this modifier. */
+.profile-menu--sidebar {
+  width: 100%;
+}
+
+.profile-menu--sidebar .profile-trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.profile-menu--sidebar .profile-trigger:hover {
+  background: var(--color-surface-hover);
+}
+
+.profile-menu--sidebar .profile-trigger:hover .profile-avatar {
+  transform: none;
+}
+
+.profile-menu--sidebar .profile-trigger .sidebar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-primary);
+  font-size: var(--text-md);
+}
+
+/* Open upward from the bottom-left instead of down from the top-right. */
+.profile-menu--sidebar .profile-dropdown {
+  top: auto;
+  bottom: calc(100% + 8px);
+  left: 0;
+  right: auto;
+}
+
+/* =============================
+   🔥 BODY LAYOUT
+============================== */
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The expand/collapse toggle now lives in the header next to the brand, so the
+   sidebar leads with its first nav section — give it a little breathing room at
+   the top instead of sitting flush under the header. */
+.sidebar {
+  padding-top: 8px;
+}
+
+/* Desktop shell settings takeover: the settings pages bring their own left
+   rail, so the main sidebar fully steps aside. */
+.sidebar.takeover-hidden {
+  display: none;
+}
+
+/* The header expand/collapse toggle is right-aligned within the brand area,
+   whose width tracks the sidebar (set inline in Layout). That parks the button
+   just inside the sidebar's right divider — the "menu line" — above the nav. */
+.header-collapse-btn {
+  margin-left: auto;
+  /* Negative inset nudges the toggle past the brand's right edge so it sits
+     right over the sidebar's divider (the "menu line"). Bounded by the header's
+     12px gap before the search box. */
+  margin-right: -8px;
+}
+
+/* Collapsed rail: the brand area is auto-width (icon only), so `margin-left:
+   auto` has no slack to push against. Nudge the toggle right explicitly so it
+   still lands over the collapsed rail's divider. */
+.header-brand.collapsed .header-collapse-btn {
+  margin-left: 14px;
+}
+
+/* Shared by the header expand/collapse toggle (`.header-collapse-btn`). */
+.sidebar-collapse-btn {
+  width: 26px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: none;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+
+.sidebar-collapse-btn:hover {
+  color: var(--color-text-primary);
+  background: var(--color-surface-hover);
+}
+
+.sidebar-collapse-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.global-search-row {
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* padding: 8px 20px 8px 80px; */
+  background: var(--color-surface-cool-mist);
+  border-bottom: 1px solid var(--color-divider-cool-light);
+}
+
+.global-search-box {
+  width: min(760px, 100%);
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  /* Themeable ink so the typed text stays visible on the surface in every
+     theme. --color-surface-deep is a fixed near-black that didn't flip, so on
+     dark themes the text was near-black on a dark box (invisible). */
+  color: var(--color-text-primary);
+}
+
+.global-search-icon {
+  font-size: var(--text-3xl);
+  line-height: 1;
+  color: var(--color-text-slate-medium);
+}
+
+.global-search-box input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  font-size: var(--text-lg);
+  color: var(--color-text-primary);
+  background: transparent;
+}
+
+.global-search-clear {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-tint-slate);
+  color: var(--color-text-slate);
+  cursor: pointer;
+  font-size: var(--text-3xl);
+  line-height: 1;
+}
+
+.global-search-clear:hover {
+  background: var(--color-input-border);
+}
+
+.email-layout-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 12px;
+}
+
+.email-layout-btn {
+  width: 36px;
+  height: 32px;
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-slate);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.15s;
+}
+
+.email-layout-btn:hover {
+  background: var(--color-surface-soft);
+  border-color: var(--color-text-slate-soft);
+}
+
+.email-layout-btn.active {
+  background: var(--color-primary-panel);
+  border-color: var(--color-primary-action);
+  color: var(--color-primary-action-hover);
+}
+
+.email-layout-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* =============================
+   🔍 SEARCH BAR — INLINE IN HEADER
+   The SearchBar component still uses .global-search-row + .global-search-box.
+   When rendered as a direct child of .header it needs to drop its row
+   chrome (background, border, fixed height) and behave like a flex item.
+============================== */
+.header > .global-search-row {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  background: transparent;
+  border-bottom: none;
+  /* Right-align the search box toward the header actions instead of centering. */
+  justify-content: flex-end;
+}
+
+.header > .global-search-row .global-search-box {
+  /* Bounded by the row width (min(…, 100%)) so when the header gets tight on
+     phones the box shrinks WITH its flex row instead of staying a fixed width
+     and overflowing left over the brand + sidebar-toggle — which painted on
+     top of the expand button and swallowed its taps. Caps at 340px on wide
+     screens, same as before. */
+  width: min(340px, 100%);
+  height: 28px;
+}
+
+/* Smaller magnifier to suit the shorter header search box. */
+.header > .global-search-row .global-search-icon {
+  font-size: var(--text-lg);
+}
+
+/* =============================
+   📌 PRIMARY SIDEBAR (LEFT)
+   Holds every app navigation entry: primary apps, optional Platform
+   section for platform admins, and a secondary section (Pricing, Docs,
+   Developers, API Keys, About). Width is fixed on desktop; below 1100px
+   it collapses into an overlay panel toggled by the header hamburger.
+============================== */
+.sidebar {
+  width: 200px;
+  /* Track the themeable soft surface so the sidebar matches the active theme's
+     background in every theme. The old --color-surface-cool-faint aliases the
+     non-themeable --color-canvas (#0a1730 navy), so on a near-black custom
+     theme the sidebar stayed blue. (Default dark is unchanged: surface-soft is
+     also #0a1730 there.) */
+  background: var(--color-surface-soft);
+  border-right: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px 8px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  transition:
+    transform 0.2s ease,
+    width 0.25s ease;
+}
+
+.sidebar-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Hairline between two runs of nav items (Calendar / Drive). Inset to the same
+   8px the links pad to, so it starts and ends under their labels rather than
+   spanning the full sidebar. */
+.sidebar-divider {
+  height: 0;
+  margin: 6px 8px;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  opacity: 0.7;
+}
+
+/* In the icon-only rail the links lose their side padding, so the line runs
+   the width of the rail minus a small inset. */
+.sidebar.collapsed .sidebar-divider {
+  margin: 6px 12px;
+}
+
+.sidebar-section-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 2px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  /* Pin left so a standalone label (e.g. "Organization") stays at the left
+     edge like the section toggles, instead of drifting toward center as the
+     sidebar widens (it was inheriting a centered text-align from an ancestor). */
+  text-align: left;
+}
+
+/* Collapsible section header (e.g. Logs). Reuses .sidebar-section-label for
+   typography; this turns the <button> into a full-width clickable row with a
+   chevron on the right. */
+.sidebar-section-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition:
+    background 0.15s,
+    color 0.15s;
+  /* Darker than the default muted section label so the toggle + chevron read
+     as an interactive control. */
+  color: var(--color-text-primary);
+}
+
+.sidebar-section-toggle:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
+/* Leading glyph next to a section label/toggle. Fixed box so labels line up
+   whether or not a "+" / chevron trails them, and so the rail can show just
+   this icon when collapsed. */
+.sidebar-section-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  color: var(--color-text-muted);
+}
+
+.sidebar-section-chevron {
+  display: inline-block;
+  font-size: 1.05em;
+  line-height: 1;
+  /* Push the chevron to the right edge now that an icon may lead the row. */
+  margin-left: auto;
+  transition: transform 0.15s ease;
+  transform: rotate(-90deg);
+}
+
+/* Items revealed by a collapsible section header (e.g. Logs) are indented a
+   little so they read as nested under the header. */
+.sidebar-subitems {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 10px;
+}
+
+/* In the icon-only rail there's no header to nest under — keep links centered. */
+.sidebar.collapsed .sidebar-subitems {
+  padding-left: 0;
+}
+
+/* Section header row: the collapsible toggle plus an optional "+" add button
+   (org-owner only) sitting right after the chevron. The toggle flexes to fill
+   so the chevron stays right-aligned and the "+" trails it. */
+.sidebar-section-header {
+  display: flex;
+  align-items: center;
+}
+
+.sidebar-section-header > .sidebar-section-toggle {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sidebar-section-add-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-left: 2px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  font-size: 1.1em;
+  line-height: 1;
+  color: var(--color-text-muted);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.sidebar-section-add-btn:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
+/* A nested sub-group header (e.g. "Projects" under Workspace) — give the name
+   a little vertical breathing room so it isn't crammed against the parent
+   group above and its own items below. */
+.sidebar-subitems > .sidebar-section-header {
+  margin-top: 4px;
+}
+
+.sidebar-subitems > .sidebar-section-header > .sidebar-section-toggle {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+/* Empty-state hint under Projects / Teams when the org has none yet. */
+.sidebar-empty-hint {
+  padding: 4px 10px;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.sidebar-section-chevron.open {
+  transform: rotate(0deg);
+}
+
+/* Project links listed under Workspace → Projects. Read like the nav links
+   — left-aligned, same size/weight — and open the GitHub code page. */
+/* Sub-item label deltas over the shared row base (defined with `.sidebar-link`
+   below): a single-line block that ellipsis-truncates. Base padding, colors,
+   :hover and .active come from the grouped rules. */
+.sidebar-subitems .sidebar-project-label {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+/* Row wraps the project link + its (hover-revealed) rename button. */
+.sidebar-project-row {
+  display: flex;
+  align-items: center;
+}
+
+.sidebar-project-row .sidebar-project-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sidebar-project-edit-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 2px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 0.15s,
+    background 0.15s,
+    color 0.15s;
+}
+
+.sidebar-project-row:hover .sidebar-project-edit-btn {
+  opacity: 1;
+}
+
+.sidebar-project-edit-btn:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
+/* Keep the pen visible while its rename/delete menu is open. */
+.sidebar-project-edit-btn[aria-expanded="true"] {
+  opacity: 1;
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
+/* Rename/Delete dropdown anchored to the pen button. */
+.sidebar-project-menu-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.sidebar-project-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 50;
+  min-width: 120px;
+  margin-top: 2px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.sidebar-project-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border: none;
+  border-radius: var(--radius-sm, 6px);
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.sidebar-project-menu button:hover {
+  background: var(--color-surface-hover);
+}
+
+.sidebar-project-menu .sidebar-project-menu-danger {
+  color: var(--color-danger, #dc2626);
+}
+
+/* Inline rename input — sized to read like the project label it replaces. */
+.sidebar-subitems .sidebar-project-edit {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--color-primary-action);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--text-md);
+  font-weight: 400;
+  line-height: 1.2;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.sidebar-spacer {
+  flex: 1;
+  min-height: 8px;
+}
+
+/* Settings row pinned to the bottom of the sidebar (after the flex spacer).
+   A hairline top border separates it from the scrollable nav groups above. */
+.sidebar-section-bottom {
+  border-top: 1px solid var(--color-border);
+  padding-top: 8px;
+}
+
+/* Shared base for navigable sidebar rows — both the top-level `.sidebar-link`
+   and the Workspace sub-item `.sidebar-project-label` (they differ only in
+   layout: flex+icon vs block+ellipsis, set below). */
+.sidebar-link,
+.sidebar-subitems .sidebar-project-label {
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+  text-align: left;
+  text-decoration: none;
+  color: var(--color-text-primary);
+  font-size: var(--text-md);
+  font-weight: 400;
+  line-height: 1.2;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sidebar-link:hover,
+.sidebar-subitems .sidebar-project-label:hover {
+  background: var(--color-surface-hover);
+}
+
+.sidebar-link.active,
+.sidebar-subitems .sidebar-project-label.active {
+  background: var(--color-primary-action);
+  color: var(--color-surface);
+}
+
+.sidebar-link.active-split {
+  background: var(--color-admin-badge-bg);
+  color: var(--color-admin-badge-text);
+  box-shadow: inset 0 -2px 0 var(--color-admin-badge-shadow);
+}
+
+.sidebar-icon {
+  width: 22px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-2xl);
+  line-height: 1;
+}
+
+/* Inline SVG sidebar icons (e.g. GitHub branch-folder). Same visual
+   footprint as the emoji icons; inherits color from the link so the
+   stroke flips to white when the row is active. */
+.sidebar-icon-svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
+/* Bug-report (amber warning triangle) — sized to match the emoji
+   icons in the same column. Multi-color SVG, so we don't let it
+   inherit currentColor like the stroke-based sidebar-icon-svg. */
+.sidebar-bug-icon {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.sidebar-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Workspace sub-item that carries a count badge (e.g. Tickets, User Stories).
+   The base `.sidebar-subitems .sidebar-project-label` is block+ellipsis; switch
+   to a flex row so the label grows and the badge is pushed to the right edge
+   (like the inbox count) while the label keeps its ellipsis. The selectors are
+   scoped under `.sidebar-subitems` so they out-specify that block base — a bare
+   `.sidebar-project-label--badged` loses the specificity battle and the row
+   stays `display: block`, dropping the badge inline next to the text. */
+.sidebar-subitems .sidebar-project-label--badged {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sidebar-subitems .sidebar-project-label--badged > span:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Integration rows under Workspace → Integrations. Same flex-row treatment as
+   the badged sub-items (and scoped the same way to out-specify the block base),
+   so the brand mark and the service name sit on one line with the name
+   ellipsing if the sidebar is dragged narrow. */
+.sidebar-subitems .sidebar-integration-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sidebar-integration-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The brand marks ship at their tile size (23–24px); a nav row wants ~16px, so
+   scale them here rather than parameterizing every mark in BrandIcon. */
+.sidebar-integration-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  font-size: 13px; /* the MCP entry is an emoji, not an SVG */
+}
+
+.sidebar-integration-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Unread / activity badge on the right edge of a sidebar nav item.
+   Fed by /api/emails/unread-count for the Emails row; tile-shape pill
+   styled to match the active state's color tokens so it doesn't clash. */
+.sidebar-badge {
+  flex-shrink: 0;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--color-primary-action);
+  color: var(--color-surface);
+  font-size: var(--text-xs);
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar-link.active .sidebar-badge {
+  background: var(--color-surface);
+  color: var(--color-primary-action);
+}
+
+/* When the rail is icon-only, hiding the badge keeps the row compact —
+   the tooltip on the link still reflects the label, and the count
+   reappears when the sidebar is expanded. */
+.sidebar.collapsed .sidebar-badge {
+  display: none;
+}
+
+/* Personal-account "+" add-app row and placeholder app rows read as quiet,
+   secondary entries vs the real nav items. They reuse .sidebar-link for the
+   row layout but render as <button>, so reset button chrome. */
+.sidebar-add-app-btn,
+.sidebar-link-placeholder {
+  width: 100%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  /* Inherit only the family — keep the size/weight from .sidebar-link so the
+     "+ Add" row matches the other nav items (buttons don't inherit
+     font-family by default, and `font: inherit` would clobber the size). */
+  font-family: inherit;
+  color: var(--color-text-primary);
+}
+
+.sidebar-add-app-btn:hover,
+.sidebar-link-placeholder:hover {
+  background: var(--color-surface-hover);
+}
+
+/* Highlight the "+ Add" as an accent-outlined button so it reads as a distinct
+   action rather than just another nav row. Fills on hover. */
+.sidebar-add-app-btn {
+  border: 1px solid var(--color-primary-action);
+  border-radius: 8px;
+  color: var(--color-primary-action);
+  font-weight: 600;
+  margin: 4px 0;
+}
+
+.sidebar-add-app-btn:hover {
+  background: var(--color-primary-action);
+  border-color: var(--color-primary-action);
+  color: var(--color-surface);
+}
+
+/* App picker (Modal grid): cards laid out like an app launcher. */
+.add-app-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px;
+}
+
+.add-app-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 18px 10px 12px;
+  min-height: 96px;
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 10px;
+  cursor: pointer;
+  font: inherit;
+  color: var(--color-text, inherit);
+  transition:
+    border-color 0.12s ease,
+    background 0.12s ease;
+}
+
+.add-app-card:hover {
+  background: var(--color-surface-hover);
+}
+
+.add-app-card.checked {
+  border-color: var(--color-primary-action);
+  box-shadow: inset 0 0 0 1px var(--color-primary-action);
+}
+
+/* Checkbox in the top-right corner of each card. */
+.add-app-checkbox {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border, #d1d5db);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  background: var(--color-surface, #fff);
+  color: var(--color-surface, #fff);
+}
+
+.add-app-card.checked .add-app-checkbox {
+  background: var(--color-primary-action);
+  border-color: var(--color-primary-action);
+  color: var(--color-surface, #fff);
+}
+
+.add-app-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.add-app-label {
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+/* Collapsed icon rail: drop the text labels on the "+"/placeholder rows like
+   the other nav rows. */
+.sidebar.collapsed .sidebar-add-app-btn .sidebar-label,
+.sidebar.collapsed .sidebar-link-placeholder .sidebar-label {
+  display: none;
+}
+
+/* =============================
+   ↔ COLLAPSED SIDEBAR
+   Icon-only rail; labels and section headings are visually hidden but
+   remain in the DOM for screen readers + native tooltips on hover.
+============================== */
+.sidebar.collapsed {
+  width: 56px;
+}
+
+.sidebar.collapsed .sidebar-label,
+.sidebar.collapsed .sidebar-section-toggle > span:not(.sidebar-section-icon),
+.sidebar.collapsed .sidebar-section-label > span:not(.sidebar-section-icon),
+.sidebar.collapsed .profile-dropdown-label {
+  /* Visually hide the text label + chevron but keep them in the DOM for
+     screen readers. The leading .sidebar-section-icon stays visible so each
+     collapsed section is still represented (and clickable) in the icon rail.
+     The profile dropdown labels join this so the collapsed rail shows their
+     icons only (their clipped text otherwise overflows the 56px rail); the
+     tooltips carry the label on hover. */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Collapsed rail: the profile dropdown becomes a narrow icon-only column that
+   fits inside the 56px rail (so it isn't clipped), and the admin-mode badge
+   shrinks to just its shield. Applies to normal and admin views alike. */
+.sidebar.collapsed .profile-dropdown {
+  width: auto;
+  min-width: 44px;
+  padding: 4px;
+}
+.sidebar.collapsed .profile-dropdown-header {
+  display: none;
+}
+.sidebar.collapsed .profile-dropdown-item {
+  justify-content: center;
+  gap: 0;
+  padding: 9px 0;
+}
+.sidebar.collapsed .profile-menu--sidebar .profile-trigger {
+  justify-content: center;
+  padding: 7px 0;
+}
+
+/* Center the lone section icon in the rail and drop the header padding so it
+   aligns with the app icons above it. */
+.sidebar.collapsed .sidebar-section-toggle,
+.sidebar.collapsed .sidebar-section-label {
+  justify-content: center;
+  gap: 0;
+  padding: 8px 0;
+}
+
+.sidebar.collapsed .sidebar-section-icon {
+  color: inherit;
+}
+
+.sidebar.collapsed .sidebar-link {
+  justify-content: center;
+  padding: 8px 0;
+}
+
+.sidebar.collapsed .sidebar-section {
+  gap: 4px;
+}
+
+/* Scrim behind the sidebar overlay on narrow screens — taps dismiss. */
+.sidebar-scrim {
+  display: none;
+}
+
+/* =============================
+   📄 CONTENT
+============================== */
+.content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* =============================
+   ◫ SPLIT VIEW
+============================== */
+.split-pane {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-canvas);
+  position: relative;
+}
+
+/* The focused pane — where a sidebar click or keyboard shortcut will land. Made
+   deliberately obvious: a primary-accent ring plus a tinted, accent-titled
+   toolbar, so which pane is "current" reads at a glance. */
+.split-pane.active-target::after,
+.pane-half.active-target::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 2px solid var(--color-primary-action, var(--color-primary));
+  z-index: 5;
+}
+
+.split-pane.active-target > .split-pane-toolbar,
+.pane-half.active-target > .split-pane-toolbar {
+  background: var(--color-accent-indigo-mist);
+  border-bottom-color: var(--color-primary-action, var(--color-primary));
+}
+
+.split-pane.active-target > .split-pane-toolbar .split-pane-title,
+.pane-half.active-target > .split-pane-toolbar .split-pane-title {
+  color: var(--color-accent-indigo-deep, var(--color-primary-action));
+  font-weight: 700;
+}
+
+/* Drag-to-split drop target. Mounted only while a pane drag is in flight (see
+   PaneDropOverlay), so it can cover the whole pane without swallowing clicks
+   the rest of the time. Sits above the pane's own ::after focus ring. */
+.pane-drop-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+}
+
+/* Translucent preview of the region the drop would fill, echoing the
+   .active-target focus ring so the two read as the same visual language. */
+.pane-drop-hint {
+  position: absolute;
+  pointer-events: none;
+  background: rgb(59, 130, 246, 0.22);
+  border: 2px solid rgb(59, 130, 246, 0.75);
+  border-radius: 4px;
+  transition:
+    inset 0.09s ease-out,
+    opacity 0.09s ease-out;
+}
+
+/* Centre replaces the pane; the edges show the half that would be created. */
+.pane-drop-hint--center {
+  inset: 0;
+}
+.pane-drop-hint--left {
+  inset: 0 50% 0 0;
+}
+.pane-drop-hint--right {
+  inset: 0 0 0 50%;
+}
+.pane-drop-hint--top {
+  inset: 0 0 50% 0;
+}
+.pane-drop-hint--bottom {
+  inset: 50% 0 0 0;
+}
+
+/* The grab affordance on a pane's title — this is the app's equivalent of a
+   VS Code tab, and dragging it moves the pane. */
+.split-pane-title[draggable="true"] {
+  cursor: grab;
+}
+.split-pane-title[draggable="true"]:active {
+  cursor: grabbing;
+}
+
+/* Automatically add vertical borders between any adjacent active panes.
+   When a .split-resize-handle sits between two panes, the handle owns the
+   1px visual border instead — so the rule above doesn't double-up. */
+.split-pane + .split-pane {
+  border-left: 1px solid var(--color-border);
+}
+
+.split-pane + .split-resize-handle + .split-pane {
+  border-left: 0;
+}
+
+/* Drag handle between adjacent split panes. A wide (10px) hit area with a
+   visible 2px line plus a centered grip pill, so it reads as draggable and is
+   easy to grab. Negative margin keeps it from pushing the panes apart. Hover/
+   active states tint it. */
+.resize-handle,
+.split-resize-handle,
+.sidebar-resize-handle {
+  flex: 0 0 10px;
+  margin: 0 -4px;
+  cursor: col-resize;
+  position: relative;
+  z-index: 6;
+  background: transparent;
+  touch-action: none;
+}
+
+/* The line down the middle of the handle. */
+.resize-handle::after,
+.split-resize-handle::after,
+.sidebar-resize-handle::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  background: var(--color-border);
+  transition:
+    background 0.12s ease,
+    width 0.12s ease;
+}
+
+/* Centered grip pill so it's obvious the divider can be dragged. */
+.resize-handle::before,
+.split-resize-handle::before,
+.sidebar-resize-handle::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 4px;
+  height: 36px;
+  border-radius: 3px;
+  background: var(--color-text-muted);
+  opacity: 0.45;
+  transition:
+    opacity 0.12s ease,
+    background 0.12s ease,
+    height 0.12s ease;
+  z-index: 1;
+}
+
+.resize-handle:hover::after,
+.resize-handle:active::after,
+.split-resize-handle:hover::after,
+.split-resize-handle:active::after,
+.sidebar-resize-handle:hover::after,
+.sidebar-resize-handle:active::after {
+  background: var(--color-primary-action);
+  width: 3px;
+}
+
+.resize-handle:hover::before,
+.resize-handle:active::before,
+.split-resize-handle:hover::before,
+.split-resize-handle:active::before,
+.sidebar-resize-handle:hover::before,
+.sidebar-resize-handle:active::before {
+  opacity: 1;
+  height: 52px;
+  background: var(--color-primary-action);
+}
+
+/* Horizontal variant for a pane's internal top/bottom sub-split: a full-width,
+   10px-tall hit area with the divider line and grip rotated to run left↔right. */
+.split-resize-handle--horizontal {
+  margin: -4px 0;
+  cursor: row-resize;
+}
+
+.split-resize-handle--horizontal::after {
+  top: 50%;
+  bottom: auto;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+  width: auto;
+  height: 2px;
+}
+
+.split-resize-handle--horizontal::before {
+  width: 36px;
+  height: 4px;
+}
+
+.split-resize-handle--horizontal:hover::after,
+.split-resize-handle--horizontal:active::after {
+  width: auto;
+  height: 3px;
+}
+
+.split-resize-handle--horizontal:hover::before,
+.split-resize-handle--horizontal:active::before {
+  width: 52px;
+  height: 4px;
+}
+
+/* Body holds the rendered app — it must fill so the embedded page (Emails,
+   Chat, Scheduler) gets `100%` height/width to lay out into. */
+.split-pane-body {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.split-pane-body:not(.split-pane-body--full) > * {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Unsplit left pane. The wrapper is still in the DOM so React keeps the page
+   mounted when a split opens (see renderPaneBody in Layout.tsx), but it must
+   not lay anything out: `display: contents` removes its box entirely, so the
+   page stays a direct flex child of .split-pane exactly as before. The rule
+   above is scoped to match — children here must not pick up `flex: 1`. */
+.split-pane-body--full {
+  display: contents;
+}
+
+/* The stack and half wrappers when the pane is NOT stacked. Same purpose: the
+   elements stay in the React tree so stacking/unstacking doesn't remount the
+   page, while `display: contents` removes their boxes so the rendered layout is
+   exactly what it was before they existed. */
+.pane-stack--flat,
+.pane-half--flat {
+  display: contents;
+}
+
+/* A pane split into two stacked halves (its own vertical sub-split). */
+.split-pane-body--stacked {
+  flex-direction: column;
+}
+
+/* The internal divider must stay a fixed 10px band, not flex-grow like a half. */
+.split-pane-body--stacked > .split-resize-handle {
+  flex: 0 0 10px;
+}
+
+/* Each sub-split half is a mini-pane: its own toolbar stacked over its body.
+   position:relative anchors the .active-target focus outline. */
+.pane-half {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Right-pane tab bar. Keeps the split/tab close control outside the embedded
+   app so it cannot overlap app-level controls like "close email". */
+.split-pane-toolbar {
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 12px 0 14px;
+  background: var(--color-surface-cool-haze);
+  border-bottom: 1px solid var(--color-border-soft);
+}
+
+.split-pane-title {
+  min-width: 0;
+  color: var(--color-text-slate);
+  font-size: var(--text-md);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.split-close-btn {
+  height: 32px;
+  flex-shrink: 0;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 1px 2px rgb(0, 0, 0, 0.05);
+  transition: 0.15s;
+}
+
+.split-close-btn:hover {
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger-hover);
+}
+
+/* Split-pane toolbar controls: the per-pane split toggle + close button. */
+.split-pane-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Per-pane vertical-split toggle (framed-pane icon button). */
+.split-menu-btn {
+  height: 32px;
+  width: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgb(0, 0, 0, 0.05);
+  transition: 0.15s;
+}
+
+.split-menu-btn:hover {
+  border-color: var(--color-primary-action);
+  color: var(--color-text-primary);
+}
+
+/* Active = this pane is currently sub-split. */
+.split-menu-btn.active {
+  background: var(--color-accent-indigo-mist);
+  border-color: var(--color-admin-badge-ring);
+  color: var(--color-accent-indigo-deep);
+}
+
+.split-menu-btn svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Header split control: the icon anchors the direction popover below it. */
+.split-menu {
+  position: relative;
+  display: inline-flex;
+}
+
+.split-menu-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  min-width: 210px;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm, 8px);
+  box-shadow:
+    0 10px 25px rgb(0, 0, 0, 0.14),
+    0 4px 6px rgb(0, 0, 0, 0.07);
+}
+
+.split-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm, 6px);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  text-align: left;
+}
+
+.split-menu-item:hover {
+  background: var(--color-surface-hover);
+}
+
+.split-menu-item-glyph {
+  display: inline-flex;
+  color: var(--color-text-muted);
+}
+
+.split-menu-item-glyph svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.split-menu-item-label {
+  flex: 1;
+  font-weight: 600;
+}
+
+.split-menu-item-kbd {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Empty placeholder shown until the user picks an app from the top nav. */
+.split-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 40px;
+  text-align: center;
+  color: var(--color-text-muted);
+  background: var(--color-surface-generic-faint);
+}
+
+.split-empty-icon {
+  font-size: 48px;
+  opacity: 0.4;
+}
+
+.split-empty-title {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.split-empty-hint {
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
+  max-width: 280px;
+}
+
+.split-loading {
+  padding: 20px;
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+}
+
+/* =============================
+   👋 HEADER WELCOME (sign-in / role indicator)
+============================== */
+.header-welcome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 8px;
+  white-space: nowrap;
+}
+
+.header-welcome-text {
+  font-size: var(--text-md);
+  color: var(--color-text-secondary);
+}
+
+.header-welcome-text strong {
+  color: var(--color-text-primary);
+}
+
+.header-welcome-role {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-accent-indigo-mid);
+  background: var(--color-accent-indigo-soft);
+  border-radius: var(--radius-pill);
+  padding: 2px 9px;
+}
+
+.header-upgrade-btn {
+  min-height: 26px;
+  padding: 0 10px;
+  /* Themed-surface ghost button (matches the email Compose / Add-account
+     buttons): fills with the surface token and uses themed ink + a border, so
+     it follows the selected page colors and sits quietly on the header instead
+     of being a bright inverted block. */
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--text-xs);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.header-upgrade-btn:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-border-muted);
+}
+
+/* Bug-report shortcut in the header — sits just before the Upgrade
+   button so the monetization CTA still has the right-edge emphasis.
+   Renders the multi-color amber warning glyph at a fixed size; we do
+   not let it inherit currentColor because the icon is intentionally
+   two-tone (amber + dark exclamation). */
+.header-bug-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 3px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-sm, 6px);
+  cursor: pointer;
+}
+
+.header-bug-btn:hover {
+  background: var(--color-surface-generic-pale, rgb(0, 0, 0, 0.06));
+}
+
+.header-bug-btn:focus-visible {
+  outline: 2px solid var(--color-primary-border);
+  outline-offset: 1px;
+}
+
+.header-bug-icon {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+/* =============================
+   📱 LAYOUT — TABLET & PHONE
+   ============================
+   Survival-mode responsive: keep the app usable down to ~360px.
+   The header nav already collapses at ≤1100px (above). Below the
+   --bp-tablet (768px) threshold we also:
+     - drop the textual welcome/role chip from the header to free
+       horizontal space for the brand + actions,
+     - collapse any second/third split pane (multi-pane on a phone
+       is unreadable).
+   At ≤480px we tighten paddings further.
+============================== */
+/* Between 768px and 1100px we no longer FORCE the icon-only rail: the
+   icon-only treatment now applies only when the user has actually collapsed
+   the sidebar. An expanded sidebar keeps its full labels at every width so
+   that "expanded == names visible" holds regardless of the viewport size. */
+@media (min-width: 768.02px) and (max-width: 1100px) {
+  .sidebar.collapsed {
+    width: 56px;
+  }
+  .sidebar.collapsed .sidebar-label,
+  .sidebar.collapsed .sidebar-section-toggle > span:not(.sidebar-section-icon),
+  .sidebar.collapsed .sidebar-section-label > span:not(.sidebar-section-icon) {
+    /* Hide text + chevron, keep the leading section icon (see desktop rail). */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .sidebar.collapsed .sidebar-section-toggle,
+  .sidebar.collapsed .sidebar-section-label {
+    justify-content: center;
+    gap: 0;
+    padding: 8px 0;
+  }
+  .sidebar.collapsed .sidebar-section-icon {
+    color: inherit;
+  }
+  .sidebar.collapsed .sidebar-link {
+    justify-content: center;
+    padding: 8px 0;
+  }
+  .sidebar.collapsed .sidebar-section {
+    gap: 4px;
+  }
+  .sidebar.collapsed .sidebar-badge {
+    display: none;
+  }
+}
+
+/* Below 768px (phones) the rail still steals too much width, so collapse it
+   into an off-canvas overlay revealed by the header sidebar-toggle button. */
+@media (max-width: 768px) {
+  .sidebar {
+    position: absolute;
+    top: 49px; /* header height + 1px border */
+    bottom: 0;
+    left: 0;
+    z-index: 200;
+    transform: translateX(-100%);
+    box-shadow: 6px 0 18px rgb(0, 0, 0, 0.12);
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  /* In overlay mode the collapsed-rail preference doesn't make sense —
+     the panel is already hidden offscreen, so when revealed it should
+     always show full labels (matching the new 156px desktop width). */
+  .sidebar.collapsed {
+    width: 156px;
+  }
+  .sidebar.collapsed .sidebar-label,
+  .sidebar.collapsed .sidebar-section-toggle > span:not(.sidebar-section-icon),
+  .sidebar.collapsed .sidebar-section-label > span:not(.sidebar-section-icon) {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: nowrap;
+  }
+  /* Restore the full-label header layout (icon + text + trailing chevron) the
+     desktop rail collapses away. */
+  .sidebar.collapsed .sidebar-section-toggle,
+  .sidebar.collapsed .sidebar-section-label {
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .sidebar.collapsed .sidebar-section-chevron {
+    margin-left: auto;
+  }
+  .sidebar.collapsed .sidebar-section-label {
+    padding: 4px 10px 2px;
+  }
+  .sidebar.collapsed .sidebar-section-toggle {
+    padding: 0;
+  }
+  .sidebar.collapsed .sidebar-link {
+    justify-content: flex-start;
+    padding: 7px 10px;
+  }
+
+  .sidebar-scrim {
+    display: block;
+    position: absolute;
+    top: 49px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgb(0, 0, 0, 0.32);
+    z-index: 150;
+  }
+}
+
+@media (max-width: 768px) {
+  .header {
+    padding: 0 12px;
+    column-gap: 6px;
+  }
+
+  .header-welcome {
+    display: none;
+  }
+
+  /* The global header search doesn't fit next to the brand + actions on phones
+     — it overflowed left onto the sidebar toggle and painted over its taps.
+     Hide it in mobile mode; page-level search (chat, emails) stays available
+     inside each view. */
+  .header > .global-search-row {
+    display: none;
+  }
+
+  /* Multi-pane is a desktop pattern. Auto-close any open split
+     panes by hiding them — the underlying state survives, so when
+     the user rotates / resizes wider they reappear. */
+  .split-pane.center,
+  .split-pane.right,
+  .split-resize-handle {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .header {
+    padding: 0 8px;
+  }
+
+  .logo {
+    font-size: var(--text-lg);
+  }
+
+  .sidebar {
+    width: min(260px, 80vw);
+  }
+}
+
+@media (max-width: 700px) {
+  .global-search-row:has(.email-layout-actions) {
+    display: none;
+  }
+}
+
+/* ============================================================
+   🌙 DARK MODE — Layout chrome
+   The header tracks the themeable soft surface (same token as the
+   sidebar) so it follows custom/near-black themes instead of staying
+   on the non-themeable navy. Default dark is unchanged: surface-soft
+   is also #0a1730 there.
+   ============================================================ */
+:root[data-theme="dark"] .header {
+  background: var(--color-surface-soft);
+  border-bottom: 1px solid var(--color-border-dark);
+  color: var(--color-surface-tint-slate);
+}
+/* Dark-mode `.logo` override removed — the base rule already pins the
+   wordmark to `--color-text-primary`, which flips to near-white in dark
+   mode automatically. The old override forced it to `#1c2030`, which
+   was nearly identical to the dark-mode header background. */
+:root[data-theme="dark"] .header-welcome {
+  color: var(--color-surface-tint-slate);
+}
+:root[data-theme="dark"] .header-welcome-role {
+  background: rgb(96, 165, 250, 0.2);
+  color: var(--color-primary-border);
+}
+:root[data-theme="dark"] .sidebar {
+  /* Themeable soft surface (was the non-themeable --color-surface-darken navy
+     #0a1730, which stayed blue on a near-black custom theme). Default dark is
+     unchanged: surface-soft is also #0a1730. */
+  background: var(--color-surface-soft);
+  border-right: 1px solid var(--color-border-dark);
+}
+:root[data-theme="dark"] .sidebar-collapse-btn {
+  color: var(--color-on-primary);
+}
+:root[data-theme="dark"] .sidebar-collapse-btn:hover {
+  color: var(--color-on-primary);
+  background: var(--color-surface-hover);
+}
+:root[data-theme="dark"] .sidebar-link {
+  /* Near-white so the nav labels read clearly on the dark sidebar (the old
+     --color-input-border was a near-black gray). Active/hover stay pure white
+     + a highlighted background, so the active state is still distinct. */
+  color: var(--color-text-primary);
+}
+:root[data-theme="dark"] .sidebar-link:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-on-primary);
+}
+:root[data-theme="dark"] .sidebar-link.active {
+  background: rgb(96, 165, 250, 0.15);
+  color: var(--color-on-primary);
+}
+:root[data-theme="dark"] .sidebar-section-label {
+  color: var(--color-text-slate);
+}
+/* Keep the collapsible toggle (Logs) brighter than static section labels so
+   its text + chevron read as interactive in dark mode. */
+:root[data-theme="dark"] .sidebar-section-toggle {
+  color: var(--color-on-primary);
+}
+
+/* OS prefers-color-scheme blocks were removed — dark mode is now
+   explicit-only via [data-theme="dark"]. */

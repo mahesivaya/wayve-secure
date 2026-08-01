@@ -1,0 +1,616 @@
+.platform-admin-section-header {
+  align-items: flex-start;
+
+  > span {
+    flex: 0 0 auto;
+    padding: 5px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    font-size: var(--text-sm);
+    font-weight: 750;
+  }
+}
+
+.platform-admin-form {
+  button {
+    min-height: 34px;
+    padding: 0 12px;
+    justify-self: start;
+  }
+}
+
+.organization-name-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+
+  article {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+
+  strong {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--color-text-primary);
+    font-size: var(--text-lg);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  span {
+    flex: 0 0 auto;
+    color: var(--color-text-muted);
+    font-size: var(--text-md);
+  }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+  }
+}
+
+/* Name-only tiles laid out as a responsive grid of equal blocks. */
+.organization-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.organization-grid-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 96px;
+  padding: 18px 20px;
+  text-align: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s,
+    transform 0.12s;
+}
+
+.organization-grid-tile:hover {
+  border-color: var(--color-primary-action);
+  box-shadow: 0 2px 8px rgb(0, 0, 0, 0.06);
+  transform: translateY(-1px);
+}
+
+.organization-grid-tile strong {
+  min-width: 0;
+  color: var(--color-text-primary);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* Stat variant: name on top, per-enterprise usage figures below. */
+.organization-grid--stats {
+  margin-top: 16px;
+}
+
+.organization-grid-tile--stats {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  text-align: left;
+}
+
+.organization-tile-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Big-number stat blocks (Users page). Single block or a responsive grid. */
+.platform-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.platform-stat-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.platform-stat-value {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--color-primary-action);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.platform-stat-label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.organization-detail-welcome {
+  padding: 24px 8px;
+  text-align: center;
+}
+
+.organization-detail-welcome h2 {
+  margin: 0 0 8px;
+  font-size: var(--text-2xl);
+  color: var(--color-text-primary);
+}
+
+.organization-detail-welcome p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+}
+
+.platform-organization-list {
+  grid-template-columns: 1fr;
+}
+
+.platform-organization-list article {
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px 14px;
+}
+
+.platform-organization-list strong {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: visible;
+  font-size: var(--text-lg);
+  line-height: 1.3;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.platform-organization-list span {
+  flex: 0 0 auto;
+  max-width: 45%;
+  text-align: right;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.platform-organization-list small {
+  display: inline-block;
+  margin-top: 4px;
+  line-height: 1.35;
+}
+
+.platform-console-list {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  align-items: stretch;
+}
+
+.platform-console-list article {
+  min-width: 0;
+  min-height: 104px;
+  padding: 12px;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.platform-console-list strong {
+  width: 100%;
+  overflow: visible;
+  font-size: var(--text-lg);
+  line-height: 1.25;
+  text-overflow: clip;
+  white-space: normal;
+  word-break: normal;
+}
+
+.platform-console-list span {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* Explicit row layout for the console grid. Each row is its own grid so the
+   dashboard reads as fixed rows (Users·Business·Enterprise / Billing·Plans /
+   …) instead of a single auto-flowing block. Partial rows are width-capped to
+   the same column track so cards stay aligned with the rows above them. */
+.platform-console-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* 18px column gap (overrides the shared .organization-name-list 10px). The
+   partial-row widths below are derived from a 3-track grid with this gap:
+   track = (100% - 2*18px)/3; so a 2-track row = 66.666% - 18/3 = -6px, and a
+   1-track row = 33.333% - 2*18/3 = -12px. Keep these in sync if the gap changes. */
+.platform-console-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.platform-console-row--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: calc(66.666% - 6px);
+}
+
+.platform-console-row--1 {
+  grid-template-columns: minmax(0, 1fr);
+  width: calc(33.333% - 12px);
+}
+
+/* The console cards sit directly on the page — strip the bordered .u-panel box
+   (border + background) so there's no framing line, but keep an even padding
+   band around the card grid so the blocks don't run to the page edges. Scoped
+   to the admin home so the other platform-admin pages keep their normal panel
+   styling. */
+.platform-admin-home .platform-admin-panel {
+  border: none;
+  background: transparent;
+  padding: var(--space-9);
+  margin-bottom: 0;
+}
+
+@media (max-width: 720px) {
+  .platform-console-row,
+  .platform-console-row--2,
+  .platform-console-row--1 {
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
+  /* Stacked single-column cards size to their content: drop the desktop fixed
+     height and the top/bottom (space-between) split that stranded a big gap
+     above sparse cards like "Plans & pricing", and left-align the title so it
+     lines up with the stat columns below it (#root defaults text to centered,
+     while the stats force left). */
+  .platform-console-list article {
+    min-height: 0;
+    justify-content: flex-start;
+    gap: 8px;
+    text-align: left;
+  }
+}
+
+.platform-admin-logs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.platform-admin-log-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 14px;
+  text-align: left;
+}
+
+.platform-admin-log-row strong {
+  display: block;
+  color: var(--color-text-primary);
+  font-size: var(--text-md);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 60vw;
+}
+
+.platform-admin-log-row span {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.platform-admin-log-row code {
+  flex: 0 0 auto;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.platform-admin-empty {
+  padding: 28px;
+  border: 1px dashed var(--color-input-border);
+  border-radius: var(--radius-md);
+  /* Track the themed surface (same as the admin cards) so the empty state
+     follows the selected page colors instead of a fixed translucent white
+     (which read as gray on dark themes). */
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .platform-admin-header,
+  .platform-admin-section-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .platform-organization-list article {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .platform-organization-list span {
+    max-width: 100%;
+    text-align: left;
+  }
+}
+
+/* ================= API KEYS ================= */
+.platform-admin-key-org {
+  margin-bottom: 14px;
+}
+
+.platform-admin-key-reveal {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0;
+  padding: 12px;
+  border: 1px solid var(--color-success-border);
+  border-radius: var(--radius-md);
+  background: var(--color-success-pale);
+  color: var(--color-success);
+  font-size: var(--text-md);
+
+  code {
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    border: 1px solid var(--color-success-soft-mint);
+    color: var(--color-text-primary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: var(--text-md);
+    word-break: break-all;
+  }
+}
+
+.platform-admin-key-revoke {
+  flex: 0 0 auto;
+  align-self: center;
+  padding: 6px 10px;
+  border: 1px solid var(--color-danger-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-danger-border);
+  }
+}
+
+/* Inline action row for the create-organization form. Stacks the Create
+   button next to a quieter Cancel that collapses the form. */
+.platform-admin-form-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.platform-admin-cancel-btn {
+  padding: 8px 16px;
+  border-radius: var(--radius-sm, 4px);
+  border: 1px solid var(--color-border, var(--color-border-muted));
+  background: transparent;
+  color: var(--text-h, var(--color-text-secondary));
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.platform-admin-cancel-btn:hover:not(:disabled) {
+  background: var(--color-surface-muted, var(--color-surface-hover));
+}
+
+.platform-admin-cancel-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Personal-users table (Users page) ------------------------------------- */
+.platform-users-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.platform-users-toolbar h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+  color: var(--color-text-primary);
+}
+
+.platform-users-search {
+  flex: 0 1 280px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+}
+
+.platform-users-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.platform-users-table th,
+.platform-users-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.platform-users-table th {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: var(--text-xs, 0.75rem);
+  color: var(--color-text-muted);
+}
+
+.platform-users-table tbody tr:hover {
+  background: var(--color-surface-muted, var(--color-surface-hover));
+}
+
+.platform-users-num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.platform-users-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+/* Business list as a table (replaces the old name-only card grid). */
+.org-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.org-table th,
+.org-table td {
+  padding: 5px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+  font-size: var(--text-sm, 0.8125rem);
+}
+.org-table td strong {
+  font-weight: 600;
+  font-size: var(--text-sm, 0.8125rem);
+}
+.org-table th {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: var(--text-xs, 0.75rem);
+  color: var(--color-text-muted);
+}
+.org-table-num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* The whole row opens the drawer. */
+.org-table-row {
+  cursor: pointer;
+}
+.org-table-row:hover {
+  background: var(--color-surface-muted, var(--color-surface-hover));
+}
+
+/* Business list view toggle (list / block) in the section header. */
+.org-header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.org-view-toggle {
+  display: inline-flex;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.org-view-toggle button {
+  background: var(--color-surface, #fff);
+  border: none;
+  padding: 5px 10px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--color-text-muted);
+}
+.org-view-toggle button + button {
+  border-left: 1px solid var(--color-border);
+}
+.org-view-toggle button:hover {
+  background: var(--color-surface-muted, var(--color-surface-hover));
+}
+.org-view-toggle button.active {
+  background: var(--color-primary, #2563eb);
+  color: #fff;
+}
+
+/* The block-view tiles are <button>s now (drawer trigger), not links. */
+.organization-grid-tile {
+  width: 100%;
+  font: inherit;
+}
+
+/* Live stat figures inside a console card (e.g. the Users card). */
+.platform-card-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+  width: 100%;
+  margin-top: 4px;
+}
+.platform-card-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+.platform-card-stat-value {
+  font-size: var(--text-xl, 1.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.platform-card-stat-label {
+  font-size: var(--text-xs, 0.75rem);
+  color: var(--color-text-muted);
+}

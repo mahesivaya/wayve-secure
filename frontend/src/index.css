@@ -1,0 +1,1147 @@
+:root {
+  --text: #6b6375;
+  --text-h: #08060d;
+  --bg: #fff;
+  --border: #e5e4e7;
+  --code-bg: #f4f3ec;
+  --accent: #aa3bff;
+  --accent-bg: rgba(170, 59, 255, 0.1);
+  --accent-border: rgba(170, 59, 255, 0.5);
+  --social-bg: rgba(244, 243, 236, 0.5);
+  --shadow:
+    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+
+  --color-surface: #ffffff;
+  /* Text/border color for elements that sit on a brand-colored fill
+     (primary button, danger button, etc.). Stays white in both light and
+     dark mode — unlike --color-surface which flips. */
+  --color-on-primary: #ffffff;
+  --color-surface-soft: #f8fafc;
+  --color-surface-hover: #f3f4f6;
+  --color-text-black: black;
+  --color-text-primary: #111827;
+  --color-text-ink: #1f2937;
+  --color-text-secondary: #374151;
+  --color-text-slate: #334155;
+  --color-text-muted: #6b7280;
+  --color-border: #e5e7eb;
+  --color-border-soft: #d8e0eb;
+  --color-border-muted: #d1d5db;
+  --color-input-border: #cbd5e1;
+  --color-input-border-strong: #9ca3af;
+  --color-primary: #1a73e8;
+  --color-primary-hover: #1669c1;
+  --color-primary-action: #2563eb;
+  --color-primary-action-hover: #1d4ed8;
+  --color-primary-soft: #eff6ff;
+  --color-primary-hover-soft: #e8f0fe;
+  --color-primary-border: #93c5fd;
+  --color-primary-panel: #dbeafe;
+  --color-primary-panel-border: #bfdbfe;
+  --color-danger: #b91c1c;
+  --color-danger-hover: #dc2626;
+  --color-danger-soft: #fee2e2;
+  --color-danger-soft-strong: #fef2f2;
+  --color-danger-border: #fecaca;
+  --color-danger-strong: #991b1b;
+
+  /* Success / warning tokens — paired with their dark-mode counterparts
+     in the [data-theme="dark"] block below. */
+  --color-success: #166534;
+  --color-success-soft: #dcfce7;
+  --color-success-border: #bbf7d0;
+  --color-warning: #92400e;
+  --color-warning-soft: #fef3c7;
+
+  /* Extended slate scale for elements that need a step between
+     --color-text-muted (#6b7280) and --color-text-slate (#334155). */
+  --color-text-slate-light: #64748b;
+  --color-text-slate-mid: #4b5563;
+  --color-text-slate-medium: #475569;
+  --color-text-slate-soft: #94a3b8;
+
+  /* Indigo / accent palette for brand secondary surfaces (org/team UI,
+     security panels). */
+  --color-accent-indigo: #6f5cd6;
+  --color-accent-indigo-strong: #563ee0;
+  --color-accent-indigo-deep: #3730a3;
+  --color-accent-indigo-darker: #332379;
+  --color-accent-indigo-darkest: #262151;
+  --color-accent-blue-vivid: #3a6df0;
+  --color-accent-blue-deep: #1e3a8a;
+  --color-accent-indigo-soft: #e0e7ff;
+
+  /* Extended success / warning / danger ramps for status badges. */
+  --color-success-emerald: #16a34a;
+  --color-success-deep: #15803d;
+  --color-success-darker: #065f46;
+  --color-success-soft-tint: #ecfdf5;
+  --color-success-soft-mint: #d1fae5;
+  --color-success-pale: #f0fdf4;
+  --color-success-bright: #6ee7b7;
+  --color-warning-deep: #ca8a04;
+  --color-warning-darker: #713f12;
+  --color-warning-soft-amber: #fde68a;
+  --color-warning-soft-pale: #fef9c3;
+  --color-danger-vivid: #c1272d;
+  --color-danger-strong-soft: #fca5a5;
+
+  /* Indigo / purple secondary ramp. */
+  --color-accent-purple: #c084fc;
+  --color-accent-purple-vivid: #7857ff;
+  --color-accent-indigo-mid: #4338ca;
+  --color-accent-indigo-bridge: #2f286f;
+  --color-accent-indigo-pale: #ecedf6;
+  --color-accent-indigo-mist: #eef2ff;
+  --color-accent-indigo-mist-strong: #e6ecf5;
+
+  /* Additional slate steps for hairline borders / dim icon strokes. */
+  --color-text-slate-deep: #4a5568;
+  --color-text-slate-deeper: #4d5667;
+  --color-text-slate-soft-deep: #566171;
+  --color-text-slate-soft-deeper: #707b8e;
+  --color-text-slate-soft-mid: #718096;
+  --color-text-slate-foggy: #9aa5b8;
+
+  /* Component-local dark overrides reuse these so feature CSS files don't
+     hardcode the surface palette inside their own [data-theme="dark"]
+     blocks. */
+  --color-surface-darken: #0a1730;
+  --color-surface-darken-mid: #172033;
+  --color-border-dark: #24385f;
+  --color-surface-near-white: #fbfbff;
+
+  /* Subtle background tints (forms, hover states, table stripes). */
+  --color-surface-tint: #f9fafb;
+  --color-surface-tint-cool: #f1f5f9;
+  --color-surface-tint-blue: #f0f6ff;
+  --color-surface-tint-slate: #e2e8f0;
+  --color-surface-tint-steel: #d0d8e8;
+  --color-surface-tint-cloud: #e1e5ef;
+
+  /* Dark surfaces used by elements that stay dark in both themes
+     (modals overlay, hero/footer with dark fill). */
+  --color-surface-deep: #0f172a;
+  --color-surface-deepest: #0b1220;
+  --color-surface-deep-navy: #0d1b2a;
+  --color-canvas: lightsteelblue;
+  --color-pane: #d7e4f4;
+  --color-resizer-hover: #9fb4cd;
+  --color-overlay-soft: rgba(255, 255, 255, 0.55);
+  --color-overlay-strong: rgba(255, 255, 255, 0.65);
+  --color-overlay-border: rgba(255, 255, 255, 0.7);
+  --color-panel-border: rgba(17, 24, 39, 0.12);
+  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.05);
+
+  --space-1: 4px;
+  --space-2: 6px;
+  --space-3: 8px;
+  --space-4: 10px;
+  --space-5: 12px;
+  --space-6: 14px;
+  --space-7: 16px;
+  --space-8: 18px;
+  --space-9: 24px;
+  --space-10: 48px;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --u-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+
+  /* Body-text type scale. The seven values cover ~230 of the 241 raw
+     `font-size:` declarations across feature stylesheets. Heading sizes
+     (20px / 24px / 36px / 56px) stay as raw values because they're
+     one-offs in `h1`/`h2`. */
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 13px;
+  --text-lg: 14px;
+  --text-xl: 15px;
+  --text-2xl: 16px;
+  --text-3xl: 18px;
+
+  --sans: system-ui, "Segoe UI", Roboto, sans-serif;
+  --heading: system-ui, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+
+  /* ============================================================
+     📱 RESPONSIVE BREAKPOINTS (canonical — use these everywhere)
+     ------------------------------------------------------------
+     CSS variables can't be used directly inside `@media`, so these
+     are *documentation only* — the literal numbers must be repeated
+     in @media rules. Keep all feature CSS aligned to these:
+
+       tablet  ≤ 768px  → collapse multi-pane layouts to single pane,
+                          hide non-essential header elements
+       phone   ≤ 480px  → tighten paddings, stack inline rows,
+                          enlarge touch targets
+
+     The header nav already uses ≤1100px as its breakpoint (the
+     11-item nav stops fitting earlier than the layout itself).
+     ============================================================ */
+  --bp-tablet: 768px;
+  --bp-phone: 480px;
+
+  /* ============================================================
+     🎨 EXTENDED BRAND PALETTE
+     ------------------------------------------------------------
+     These tokens cover the marketing pages, login hero, admin
+     badges, and decorative gradient cards. They were previously
+     hardcoded hex literals scattered across feature CSS files;
+     consolidating them here lets a future theme customizer
+     override the visual identity at runtime.
+
+     Categories:
+       • brand-purple-*  — admin/marketing purple cluster
+       • brand-indigo-*  — login hero classics
+       • brand-blue-*    — Microsoft-style strong blue
+       • surface-dark-*  — marketing dark-mode surfaces/dividers
+       • surface-cool-*  — service-page grays
+       • surface-warm-*  — earth/tan accents
+       • divider-cool-*  — cool-gray hairlines
+       • text-cool-*     — cool-gray text steps
+       • text-generic-* / border-generic-* / surface-generic-*
+                         — legacy black/gray/white literals
+       • provider-*      — third-party brand colors (Gmail/Outlook/IMAP)
+       • gradient-card-* — 11 numbered decorative card gradients
+       • status-open-*, status-pending-* — kanban-style chip palette
+       • success-soft-tint-cool / info-soft-* / danger-soft-border
+                         — SSO panel status variants
+       • text-marketing-* / divider-marketing
+                         — marketing-only typography colors
+     ============================================================ */
+
+  /* Brand purple cluster */
+  --color-brand-purple: #5140d7;
+  --color-brand-purple-deep: #322778;
+  --color-brand-purple-mid: #42348d;
+  --color-brand-purple-bright: #6948ef;
+  --color-brand-purple-light: #6975f5;
+  --color-brand-purple-strong: #5441e0;
+  --color-brand-purple-link: #1d57c8;
+  --color-brand-purple-soft: #f6f4ff;
+  --color-brand-purple-soft-mid: #f0edff;
+  --color-brand-purple-soft-strong: #ded3ff;
+  --color-brand-purple-pale: #f3eefe;
+  --color-brand-purple-pale-strong: #e8e3ff;
+  --color-brand-purple-text-pale: #efeefc;
+  --color-brand-purple-text-mid: #3f3294;
+
+  /* Brand indigo (login hero, classic CTA) */
+  --color-brand-indigo-from: #667eea;
+  --color-brand-indigo-to: #764ba2;
+  --color-brand-indigo-hover: #5a67d8;
+  --color-brand-indigo-deep: #1f1b4d;
+  --color-brand-indigo-deep-hover: #2a256b;
+
+  /* Brand strong blue (Microsoft-style CTA) */
+  --color-brand-blue-strong: #0f6cbd;
+  --color-brand-blue-strong-hover: #0c578f;
+  --color-brand-blue-marketing: #2f5acb;
+
+  /* Dark marketing surfaces */
+  --color-surface-dark-hero: #081229;
+  --color-surface-dark-card: #0f1f3d;
+  --color-surface-dark-card-strong: #24283a;
+  --color-surface-dark-tinted: #1a2236;
+  --color-surface-dark-divider: #1e2c3d;
+  --color-surface-dark-border: #4a5fb8;
+
+  /* Cool gray surface scale (service pages, scheduler, emails) */
+  --color-surface-cool: #8c91a8;
+  --color-surface-cool-strong: #6f748b;
+  --color-surface-cool-pale: #f4f6fb;
+  --color-surface-cool-light: #f7f8fc;
+  /* Aliased to theme-generated tokens (not hard-coded) so the sidebar/chrome
+     recolor with every theme and match the right-side content block. Defined
+     once here; the dark-mode hex overrides for these were removed. */
+  --color-surface-cool-faint: var(--color-canvas);
+  --color-surface-cool-mist: var(--color-surface-soft);
+  --color-surface-cool-haze: var(--color-surface-soft);
+  --color-surface-cool-blue: #c8d6e9;
+  --color-surface-cool-blue-light: #c7dafd;
+  --color-surface-cool-blue-mist: #c7e3ee;
+  --color-surface-cool-blue-pale: #d9eef7;
+  --color-surface-cool-blue-mid: #e8eef7;
+
+  /* Warm/earth accent */
+  --color-surface-warm-tan: #d7b29c;
+
+  /* Cool dividers */
+  --color-divider-cool: #d9dde8;
+  /* Aliased so the chrome dividers track the theme (see note above). */
+  --color-divider-cool-light: var(--color-border-soft);
+  --color-divider-cool-soft: #edf1f6;
+  --color-divider-cool-strong: #d8dde8;
+  --color-divider-marketing: #f0f3f8;
+
+  /* Cool text steps */
+  --color-text-cool-strong: #384152;
+  --color-text-cool-medium: #4d5057;
+  --color-text-cool-mid: #2f3138;
+  --color-text-cool-dark: #292c35;
+  --color-text-cool-darker: #20243f;
+  --color-text-cool-foggy: #273244;
+  --color-text-cool-foggy-mid: #3f4652;
+  --color-text-marketing-strong: #2d3748;
+  --color-text-marketing-light: #cbd5e0;
+
+  /* Generic legacy neutrals (kept for inherited login.css / Modal.css) */
+  --color-text-generic-dark: #333;
+  --color-text-generic-mid: #666;
+  --color-text-generic-light: #999;
+  --color-text-generic-mute: #9aa0aa;
+  --color-border-generic: #ddd;
+  --color-border-generic-light: #eee;
+  --color-surface-generic-pale: #f7f7f7;
+  --color-surface-generic-faint: #fafafa;
+  --color-surface-generic-mid: #e5e5e5;
+
+  /* Third-party provider brands */
+  --color-provider-gmail: #d44638;
+  --color-provider-outlook: #0078d4;
+  --color-provider-imap: #6001d2;
+
+  /* Status chip palette (kanban-style) */
+  --color-status-open-bg: #e9f5e1;
+  --color-status-open-text: #2d6f1c;
+  --color-status-pending-bg: #fff4d6;
+  --color-status-pending-text: #806000;
+
+  /* SSO panel status variants */
+  --color-success-soft-tint-cool: #ecf9f1;
+  --color-success-soft-border-cool: #c5e7d2;
+  --color-success-text-deep: #1d6435;
+  --color-success-text-medium: #345a45;
+  --color-success-text-strong: #1b3a26;
+  --color-info-soft-border: #cdd9f0;
+  --color-info-text-deep: #1f3576;
+  --color-info-text-medium: #4a5680;
+  --color-danger-soft-border: #f1c5c7;
+
+  /* Misc one-offs (admin badges, dark indigo chips, task urgency) */
+  --color-admin-badge-bg: #ede9fe;
+  --color-admin-badge-text: #4c1d95;
+  --color-admin-badge-shadow: #7c3aed;
+  --color-admin-badge-border: #ddd6fe;
+  --color-admin-badge-ring: #818cf8;
+  --color-dark-indigo-chip-bg: #312e81;
+  --color-dark-indigo-chip-text: #c7d2fe;
+  --color-dark-red-chip-bg: #3f1d1d;
+  --color-dark-red-chip-border: #7f1d1d;
+  --color-dark-green-chip-bg: #14422e;
+  --color-dark-green-chip-deep: #052e1a;
+  --color-dark-amber-chip-bg: #422006;
+  --color-success-text-emerald: #047857;
+  --color-success-text-emerald-soft: #059669;
+  --color-success-border-emerald: #86efac;
+  --color-warning-amber: #f59e0b;
+  --color-task-urgent: #ea580c;
+  --color-danger-bright: #ef4444;
+  --color-info-doc-bg: #1e3a8a33;
+  --color-info-doc-border: #60a5fa;
+  --color-marketing-card-purple-deep: #25215f;
+  --color-marketing-card-purple-hero: #2a1f6f;
+  --color-billing-empty: #7f93ad;
+  --color-billing-empty-strong: #60758f;
+  --color-surface-cool-divider: #f1f1f1;
+  --color-surface-cool-pale-bordered: #eef0f3;
+
+  /* Decorative gradient cards (11 numbered pairs, used in home + service pages).
+     Some pairs use existing semantic tokens for the "from" stop. */
+  --gradient-card-1-to: #37c6ef;
+  --gradient-card-2-from: #8a67ff;
+  --gradient-card-2-to: #5a44d8;
+  --gradient-card-3-from: #1ecca1;
+  --gradient-card-3-to: #2b77ff;
+  --gradient-card-4-from: #77ddf0;
+  --gradient-card-4-to: #8155ed;
+  --gradient-card-5-from: #376bff;
+  --gradient-card-5-to: #8dd6ff;
+  --gradient-card-6-from: #8e5af7;
+  --gradient-card-6-to: #ea4aa2;
+  --gradient-card-7-from: #1bc772;
+  --gradient-card-7-to: #93f2b4;
+  --gradient-card-8-to: #63b3ed;
+  --gradient-card-9-from: #7c5bff;
+  --gradient-card-9-to: #ffc857;
+  --gradient-card-10-from: #1d78e9;
+  --gradient-card-10-to: #7de5ef;
+  --gradient-card-11-from: #e43f7a;
+  --gradient-card-11-to: #f4a261;
+  --gradient-card-12-from: #1fac7a;
+  --gradient-card-12-to: #75dd9f;
+  --gradient-card-13-from: #6c5ce7;
+
+  /* Marketing hero gradient stops */
+  --color-hero-stop-purple: #6f5cd6;
+  --color-hero-stop-blue: #60a5fa;
+  --color-hero-gradient-stop: #f7f8fb;
+  --color-hero-stat-stop: #fbfafe;
+
+  /* Apps page accent */
+  --color-accent-indigo-bright: #6366f1;
+
+  /* Theme customizer chrome — intentionally always-dark (regardless of
+     active theme) so the OKLCH color grid has good contrast. Defined here
+     because feature CSS isn't allowed to use hex literals, and these
+     belong to a single component with a deliberate fixed palette. */
+  --color-customizer-bg: #0a0a0c;
+  --color-customizer-bg-soft: #14151a;
+  --color-customizer-border: #1f2128;
+  --color-customizer-text: #e8eaee;
+  --color-customizer-text-muted: #8a8d96;
+  --color-customizer-handle: #ffffff;
+
+  font: 18px/145% var(--sans);
+  letter-spacing: 0.18px;
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  @media (max-width: 1024px) {
+    font-size: var(--text-2xl);
+  }
+}
+
+/* ============================================================
+   🔀 VIEW TOGGLE (list / grid)
+   Shared between Tasks and Notes headers.
+   ============================================================ */
+.view-toggle {
+  display: inline-flex;
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.view-toggle-btn {
+  min-width: 32px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-slate);
+  font-size: var(--text-md);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.view-toggle-btn + .view-toggle-btn {
+  border-left: 1px solid #cbd5e1;
+}
+
+.view-toggle-btn:hover {
+  background: #f1f5f9;
+  color: var(--color-text-primary);
+}
+
+.view-toggle-btn.active {
+  background: #2563eb;
+  color: var(--color-surface);
+}
+
+/* ============================================================
+   🌙 DARK MODE
+   ------------------------------------------------------------
+   Activation is explicit-only: the pre-paint script in index.html
+   sets `data-theme="light"` by default and `data-theme="dark"` only
+   if the user has clicked the toggle (localStorage `wayve-theme`).
+   The OS `prefers-color-scheme` preference is intentionally ignored.
+   ============================================================ */
+
+:root[data-theme="dark"] {
+  --text: #cbd5e1;
+  --text-h: #f3f4f6;
+  --bg: #081229;
+  --border: #24385f;
+  --code-bg: #0d1d3a;
+  --accent: #38bdf8;
+  --accent-bg: rgba(56, 189, 248, 0.15);
+  --accent-border: rgba(56, 189, 248, 0.5);
+  --social-bg: rgba(15, 31, 61, 0.5);
+  --shadow:
+    rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+
+  --color-surface: #0f1f3d;
+  /* See light-mode definition: always white, both modes. */
+  --color-on-primary: #ffffff;
+  --color-surface-soft: #0a1730;
+  --color-surface-hover: #17284c;
+  --color-text-black: #f8fafc;
+  --color-text-primary: #f1f5f9;
+  --color-text-ink: #e2e8f0;
+  --color-text-secondary: #cbd5e1;
+  --color-text-slate: #9aa5b8;
+  --color-text-muted: #7b8597;
+  --color-border: #24385f;
+  --color-border-soft: #2c4a78;
+  --color-border-muted: #3a414f;
+  --color-input-border: #3a414f;
+  --color-input-border-strong: #525c70;
+  --color-primary: #60a5fa;
+  --color-primary-hover: #93c5fd;
+  --color-primary-action: #3b82f6;
+  --color-primary-action-hover: #60a5fa;
+  --color-primary-soft: #1e293b;
+  --color-primary-hover-soft: #233048;
+  --color-primary-border: #3b4d70;
+  --color-primary-panel: #1e2a48;
+  --color-primary-panel-border: #2e3e62;
+  --color-danger: #f87171;
+  --color-danger-hover: #fca5a5;
+  --color-danger-soft: #3a1f23;
+  --color-danger-soft-strong: #2d1518;
+  --color-danger-border: #5a2a30;
+  --color-danger-strong: #fca5a5;
+
+  /* Success / warning — dark-mode equivalents (subtle, not loud). */
+  --color-success: #6ee7b7;
+  --color-success-soft: rgba(16, 185, 129, 0.12);
+  --color-success-border: rgba(16, 185, 129, 0.3);
+  --color-warning: #fcd34d;
+  --color-warning-soft: rgba(234, 179, 8, 0.14);
+
+  /* Slate scale — keeps the same conceptual order (light→soft) but tuned
+     for the dark surface so contrast stays readable. */
+  --color-text-slate-light: #94a3b8;
+  --color-text-slate-mid: #b1bccd;
+  --color-text-slate-medium: #a3aebf;
+  --color-text-slate-soft: #6e788a;
+
+  /* Accent cluster — retuned to the login blue/cyan so the whole app reads
+     as one navy-blue surface instead of indigo/purple. */
+  --color-accent-indigo: #60a5fa;
+  --color-accent-indigo-strong: #3b82f6;
+  --color-accent-indigo-deep: #2563eb;
+  --color-accent-indigo-darker: #1d4ed8;
+  --color-accent-indigo-darkest: #1e3a8a;
+  --color-accent-blue-vivid: #38bdf8;
+  --color-accent-blue-deep: #1e40af;
+  --color-accent-indigo-soft: rgba(96, 165, 250, 0.16);
+
+  /* Round-3 token dark-mode counterparts. Values target readable contrast on
+     the dark surface; literal hex stays for elements (deep dark surfaces,
+     near-white tints) that intentionally do not flip. */
+  --color-success-emerald: #4ade80;
+  --color-success-deep: #34d399;
+  --color-success-darker: #064e3b;
+  --color-success-soft-tint: rgba(74, 222, 128, 0.1);
+  --color-success-soft-mint: rgba(110, 231, 183, 0.14);
+  --color-success-pale: rgba(74, 222, 128, 0.06);
+  --color-success-bright: #6ee7b7;
+  --color-warning-deep: #facc15;
+  --color-warning-darker: #fbbf24;
+  --color-warning-soft-amber: rgba(250, 204, 21, 0.16);
+  --color-warning-soft-pale: rgba(250, 204, 21, 0.08);
+  --color-danger-vivid: #f87171;
+  --color-danger-strong-soft: #fca5a5;
+
+  --color-accent-purple: #38bdf8;
+  --color-accent-purple-vivid: #60a5fa;
+  --color-accent-indigo-mid: #3b82f6;
+  --color-accent-indigo-bridge: #2563eb;
+  --color-accent-indigo-pale: rgba(96, 165, 250, 0.16);
+  --color-accent-indigo-mist: rgba(96, 165, 250, 0.1);
+  --color-accent-indigo-mist-strong: rgba(96, 165, 250, 0.18);
+
+  --color-text-slate-deep: #cbd5e1;
+  --color-text-slate-deeper: #b1bccd;
+  --color-text-slate-soft-deep: #94a3b8;
+  --color-text-slate-soft-deeper: #6e788a;
+  --color-text-slate-soft-mid: #7b8597;
+  --color-text-slate-foggy: #6e788a;
+
+  --color-surface-darken: #0a1730;
+  --color-surface-darken-mid: #112847;
+  --color-border-dark: #24385f;
+  --color-surface-near-white: #0f1f3d;
+
+  /* Subtle tints flip toward darker navy shades on the dark theme. */
+  --color-surface-tint: #122847;
+  --color-surface-tint-cool: #101f3c;
+  --color-surface-tint-blue: #122b50;
+  --color-surface-tint-slate: #16294c;
+  --color-surface-tint-steel: #16294c;
+  --color-surface-tint-cloud: #112742;
+
+  /* Dark surfaces — same intent in both themes (modals/overlays/heros that
+     stay dark regardless of theme), so keep the literal dark values. */
+  --color-surface-deep: #0f172a;
+  --color-surface-deepest: #0b1220;
+  --color-surface-deep-navy: #0d1b2a;
+  --color-canvas: #0a1730;
+  --color-pane: #0f1f3d;
+  --color-resizer-hover: #2c4a78;
+  --color-overlay-soft: rgba(20, 23, 31, 0.55);
+  --color-overlay-strong: rgba(20, 23, 31, 0.65);
+  --color-overlay-border: rgba(255, 255, 255, 0.08);
+  --color-panel-border: rgba(241, 245, 249, 0.1);
+  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --u-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+
+  /* ============================================================
+     🌙 EXTENDED BRAND PALETTE — DARK MODE OVERRIDES
+     ------------------------------------------------------------
+     Mirror the light-mode brand palette where the value needs to
+     flip for legibility (text on dark, cool surfaces, soft tints).
+     Brand identity colors (gradient stops, provider brand, hero
+     accents) intentionally stay constant in both modes — they're
+     identity, not theme.
+     ============================================================ */
+
+  /* Brand "purple" cluster — retuned to blue so soft brand backgrounds
+     read as navy-blue tints. */
+  --color-brand-purple-soft: rgba(37, 99, 235, 0.18);
+  --color-brand-purple-soft-mid: rgba(37, 99, 235, 0.22);
+  --color-brand-purple-soft-strong: rgba(37, 99, 235, 0.32);
+  --color-brand-purple-pale: rgba(56, 189, 248, 0.15);
+  --color-brand-purple-pale-strong: rgba(56, 189, 248, 0.25);
+  --color-brand-purple-text-pale: rgba(96, 165, 250, 0.18);
+  --color-brand-purple-text-mid: #93c5fd;
+
+  /* Cool navy surfaces */
+  --color-surface-cool-pale: #101f3c;
+  --color-surface-cool-light: #0f1d3a;
+  /* surface-cool-faint / -mist / -haze are aliased to generated tokens in
+     :root (theme-driven); no dark override so the alias governs both modes. */
+  --color-surface-cool-blue: #1a3056;
+  --color-surface-cool-blue-light: #14264a;
+  --color-surface-cool-blue-mist: #122847;
+  --color-surface-cool-blue-pale: #101f3c;
+  --color-surface-cool-blue-mid: #142a4e;
+
+  /* Cool dividers */
+  --color-divider-cool: #24385f;
+  /* divider-cool-light is aliased to a generated token in :root (theme-driven). */
+  --color-divider-cool-soft: #24385f;
+  --color-divider-cool-strong: #24385f;
+  --color-divider-marketing: #24385f;
+
+  /* Cool text steps */
+  --color-text-cool-strong: #cbd5e1;
+  --color-text-cool-medium: #b6c0d0;
+  --color-text-cool-mid: #cbd5e1;
+  --color-text-cool-dark: #e2e8f0;
+  --color-text-cool-darker: #f1f5f9;
+  --color-text-cool-foggy: #cbd5e1;
+  --color-text-cool-foggy-mid: #9aa5b8;
+  --color-text-marketing-strong: #e2e8f0;
+  --color-text-marketing-light: #94a3b8;
+
+  /* Generic legacy neutrals */
+  --color-text-generic-dark: #e2e8f0;
+  --color-text-generic-mid: #9aa5b8;
+  --color-text-generic-light: #7b8597;
+  --color-text-generic-mute: #7b8597;
+  --color-border-generic: #24385f;
+  --color-border-generic-light: #24385f;
+  --color-surface-generic-pale: #0f1f3d;
+  --color-surface-generic-faint: #0f1f3d;
+  --color-surface-generic-mid: #17284c;
+
+  /* Status chips — keep readable in dark mode */
+  --color-status-open-bg: rgba(45, 111, 28, 0.25);
+  --color-status-open-text: #93f2b4;
+  --color-status-pending-bg: rgba(128, 96, 0, 0.25);
+  --color-status-pending-text: #ffc857;
+
+  /* SSO panel status variants */
+  --color-success-soft-tint-cool: rgba(29, 100, 53, 0.18);
+  --color-success-soft-border-cool: rgba(29, 100, 53, 0.4);
+  --color-success-text-deep: #93f2b4;
+  --color-success-text-medium: #75dd9f;
+  --color-success-text-strong: #93f2b4;
+  --color-info-soft-border: rgba(99, 122, 209, 0.4);
+  --color-info-text-deep: #93b6ff;
+  --color-info-text-medium: #8fa1d6;
+  --color-danger-soft-border: rgba(241, 197, 199, 0.3);
+
+  /* Brand gradient stops — flip indigo→purple to blue→cyan so heroes and
+     primary CTAs read as the same navy-blue family as the login page. */
+  --color-brand-indigo-from: #2563eb;
+  --color-brand-indigo-to: #38bdf8;
+  --color-brand-indigo-hover: #1d4ed8;
+  --color-brand-indigo-deep: #0c1c46;
+  --color-brand-indigo-deep-hover: #122a63;
+
+  /* Admin badge cluster — blue to match the navy theme. */
+  --color-admin-badge-bg: rgba(29, 78, 216, 0.32);
+  --color-admin-badge-text: #bfdbfe;
+  --color-admin-badge-border: rgba(37, 99, 235, 0.4);
+
+  /* Misc */
+  --color-billing-empty: #45597d;
+  --color-billing-empty-strong: #56698c;
+  --color-surface-cool-divider: #24385f;
+  --color-surface-cool-pale-bordered: #24385f;
+}
+
+.u-page-shell {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  /* Declaring only overflow-y is a trap: per spec a `visible` axis paired with
+     an `auto` one computes to `auto`, so the shell was silently a scroll
+     container on BOTH axes and any 1px overrun became a real horizontal bar.
+     Clip it instead — content that legitimately needs to scroll sideways (wide
+     tables, the tasks board) owns its own `overflow-x: auto` container. */
+  overflow-x: hidden;
+  /* Reserve the scrollbar's 10px (see ::-webkit-scrollbar below — it's a
+     classic, space-taking bar, not an overlay one) up front. Without this the
+     10px is taken out of the content box only once the page grows past one
+     viewport, i.e. AFTER children have sized themselves against the full
+     width — recharts' ResponsiveContainer writes that stale measurement to an
+     inline pixel width, and the sliver it leaves is what showed as sideways
+     scroll on the admin home. Matches the other page shells below. */
+  scrollbar-gutter: stable;
+  /* No outer padding band — pages own panels/headers carry their own inner
+     padding, so content stays readable while using the full pane width. */
+  padding: 0;
+  box-sizing: border-box;
+  background: var(--color-canvas);
+}
+
+/* Route-level pages live inside a fixed-height app shell. Normal document
+   pages must own vertical overflow; fixed apps like Email/Scheduler/Chat
+   keep their specialized inner scroll containers. */
+:is(
+  .about-page,
+  .api-keys-page,
+  .audit-security-page,
+  .call-page,
+  .drive-container,
+  .email-files-page,
+  .pb-page,
+  .pt-page,
+  .service-page,
+  .shared-inboxes,
+  .settings-page,
+  .sso-settings,
+  .webhooks-page
+) {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  box-sizing: border-box;
+}
+
+:is(
+  .u-page-shell,
+  .about-page,
+  .api-keys-page,
+  .audit-security-page,
+  .billing-page,
+  .call-page,
+  .dev-portal,
+  .drive-container,
+  .email-files-page,
+  .pb-page,
+  .profile-page,
+  .pricing-page,
+  .pt-page,
+  .public-home,
+  .service-page,
+  .shared-inboxes,
+  .settings-page,
+  .sso-settings,
+  .webhooks-page
+)::-webkit-scrollbar {
+  width: 10px;
+}
+
+:is(
+  .u-page-shell,
+  .about-page,
+  .api-keys-page,
+  .audit-security-page,
+  .billing-page,
+  .call-page,
+  .dev-portal,
+  .drive-container,
+  .email-files-page,
+  .pb-page,
+  .profile-page,
+  .pricing-page,
+  .pt-page,
+  .public-home,
+  .service-page,
+  .shared-inboxes,
+  .settings-page,
+  .sso-settings,
+  .webhooks-page
+)::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+:is(
+  .u-page-shell,
+  .about-page,
+  .api-keys-page,
+  .audit-security-page,
+  .billing-page,
+  .call-page,
+  .dev-portal,
+  .drive-container,
+  .email-files-page,
+  .pb-page,
+  .profile-page,
+  .pricing-page,
+  .pt-page,
+  .public-home,
+  .service-page,
+  .shared-inboxes,
+  .settings-page,
+  .sso-settings,
+  .webhooks-page
+)::-webkit-scrollbar-thumb {
+  background: #7f93ad;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius-pill);
+}
+
+:is(
+    .u-page-shell,
+    .about-page,
+    .api-keys-page,
+    .audit-security-page,
+    .billing-page,
+    .call-page,
+    .dev-portal,
+    .drive-container,
+    .email-files-page,
+    .pb-page,
+    .profile-page,
+    .pricing-page,
+    .pt-page,
+    .public-home,
+    .service-page,
+    .shared-inboxes,
+    .settings-page,
+    .sso-settings,
+    .webhooks-page
+  )::-webkit-scrollbar-thumb:hover {
+  background: #60758f;
+}
+
+.u-flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+:where(.u-panel, .u-card) {
+  border-radius: var(--radius-md);
+}
+
+.u-panel {
+  border: 1px solid var(--color-overlay-border);
+  background: var(--color-pane);
+}
+
+.u-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--u-card-shadow);
+}
+
+.u-card-interactive {
+  cursor: pointer;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    box-shadow 0.12s,
+    transform 0.12s;
+}
+
+.u-form-stack {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+
+.u-form-label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.u-form-label-text {
+  color: var(--color-text-slate);
+  font-size: var(--text-sm);
+  font-weight: 800;
+}
+
+.u-form-control {
+  width: 100%;
+  min-height: 38px;
+  box-sizing: border-box;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+}
+
+.u-form-control:focus {
+  outline: 2px solid var(--color-primary-panel-border);
+  border-color: var(--color-primary-action);
+}
+
+:where(.u-btn-primary, .u-btn-danger-soft) {
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
+  cursor: pointer;
+}
+
+.u-btn-primary {
+  border: 1px solid var(--color-primary-action);
+  background: var(--color-primary-action);
+  color: var(--color-surface);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.u-btn-primary:disabled {
+  background: var(--color-primary-border);
+  border-color: var(--color-primary-border);
+  cursor: default;
+}
+
+.u-btn-danger-soft {
+  border: 1px solid var(--color-danger-border);
+  background: var(--color-danger-soft);
+  color: var(--color-danger-hover);
+  font-weight: 750;
+}
+
+/* ============================================================
+   Additional utility classes — added to centralize patterns
+   currently re-rolled across ~30+ feature CSS files. Values
+   are the median of what existed in the wild so opting in
+   matches the average current rendering. No existing page
+   CSS is modified; new pages can adopt these directly.
+   ============================================================ */
+
+.u-page-header {
+  margin-bottom: var(--space-7);
+  padding: var(--space-8);
+  border: 1px solid var(--color-overlay-border);
+  border-radius: var(--radius-md);
+  background: var(--color-pane);
+}
+
+.u-section {
+  margin-bottom: var(--space-7);
+  padding: var(--space-7);
+  border: 1px solid var(--color-overlay-border);
+  border-radius: var(--radius-md);
+  background: var(--color-pane);
+}
+
+.u-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-auto-rows: 1fr;
+  gap: var(--space-5);
+  align-items: stretch;
+}
+
+.u-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.u-banner {
+  padding: var(--space-5) var(--space-7);
+  border: 1px solid;
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.u-banner--error {
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+}
+
+.u-banner--warn {
+  /* No --color-warning-border token exists — fall back to
+     --color-warning-soft-amber, which is darker than --color-warning-soft
+     and reads as a border against the soft fill. */
+  border-color: var(--color-warning-soft-amber);
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.u-banner--success {
+  border-color: var(--color-success-border);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.u-btn-secondary {
+  min-height: 34px;
+  padding: 0 var(--space-6);
+  border: 1px solid var(--color-primary-action);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-primary-action);
+  font-size: var(--text-md);
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.u-btn-secondary:hover {
+  background: var(--color-primary-action);
+  color: var(--color-surface);
+}
+
+.u-btn-secondary:disabled {
+  border-color: var(--color-primary-border);
+  color: var(--color-primary-border);
+  cursor: default;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100svh;
+  margin: 0;
+  overflow: hidden;
+}
+
+#root {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  text-align: center;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+h1,
+h2 {
+  font-family: var(--heading);
+  font-weight: 500;
+  color: var(--text-h);
+}
+
+h1 {
+  font-size: 56px;
+  letter-spacing: -1.68px;
+  margin: 32px 0;
+
+  @media (max-width: 1024px) {
+    font-size: 36px;
+    margin: 20px 0;
+  }
+}
+
+h2 {
+  font-size: 24px;
+  line-height: 118%;
+  letter-spacing: -0.24px;
+  margin: 0 0 8px;
+
+  @media (max-width: 1024px) {
+    font-size: 20px;
+  }
+}
+
+p {
+  margin: 0;
+}
+
+code {
+  font-family: var(--mono);
+  display: inline-flex;
+  border-radius: 4px;
+  color: var(--text-h);
+}
+
+code {
+  font-size: var(--text-xl);
+  line-height: 135%;
+  padding: 4px 8px;
+  background: var(--code-bg);
+}
+
+/* ===== Global instant tooltips =====
+   Opt in on any interactive element with `data-tooltip="Label"`. Appears the
+   moment the pointer lands (and on keyboard focus), unlike the native `title`
+   tooltip whose ~1s show delay is OS-controlled and can't be shortened.
+   Modifiers:
+     data-tooltip-pos="top"     flip above the element (default is below)
+     data-tooltip-align="right" anchor the tooltip's right edge to the element
+     data-tooltip-align="left"  anchor the tooltip's left edge to the element
+   Use the align variants for elements near a clipping container's edge. */
+[data-tooltip] {
+  position: relative;
+}
+
+[data-tooltip]:hover::after,
+[data-tooltip]:focus-visible::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--color-text-primary, #1f2937);
+  color: var(--color-surface, #fff);
+  font-size: var(--text-xs, 12px);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: normal;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgb(0, 0, 0, 0.18);
+}
+
+[data-tooltip-pos="top"]:hover::after,
+[data-tooltip-pos="top"]:focus-visible::after {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+[data-tooltip-align="right"]:hover::after,
+[data-tooltip-align="right"]:focus-visible::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+[data-tooltip-align="left"]:hover::after,
+[data-tooltip-align="left"]:focus-visible::after {
+  left: 0;
+  right: auto;
+  transform: none;
+}

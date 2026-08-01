@@ -1,0 +1,87 @@
+flowchart TD
+    START([User opens rwayve]):::start --> BOOT[main.tsx<br/>BrowserRouter + AuthProvider]:::process
+    BOOT --> AUTHCHK{Has valid<br/>JWT?}:::decision
+
+    AUTHCHK -- No --> LOGIN[Login / Register<br/>auth/Login.tsx · Register.tsx]:::process
+    LOGIN --> AUTHAPI[POST /api/login or /register<br/>routes/auth.rs]:::process
+    AUTHAPI --> JWT[security/jwt.rs<br/>sign + verify token]:::process
+    JWT --> CRED{Credentials<br/>valid?}:::decision
+    CRED -- No --> ERR([Show error<br/>stay on login]):::endbad
+    CRED -- Yes --> CTX
+
+    AUTHCHK -- Yes --> CTX[AuthContext + ProtectedRoute<br/>guard routes]:::process
+    CTX --> LAYOUT[Layout + Header<br/>navigate /home]:::process
+    LAYOUT --> HUB{Pick a<br/>feature}:::decision
+
+    HUB -- Email --> EM_FE[emails/Emails.tsx<br/>SendEmail.tsx]:::process
+    HUB -- Chat --> CH_FE[chat/Chat.tsx]:::process
+    HUB -- Meeting --> SC_FE[scheduler/Scheduler.tsx<br/>SchedulerService.tsx]:::process
+    HUB -- Drive --> DR_FE[drive/DriveBox.tsx]:::process
+    HUB -- Notes --> NT_FE[notes/Notes.tsx · Note.tsx]:::process
+    HUB -- AI --> AI_FE[aichat/AIChat.tsx]:::process
+    HUB -- Call --> CL_FE[call/Call.tsx]:::process
+    HUB -- Profile --> PF_FE[profile/Profile.tsx<br/>Settings.tsx]:::process
+
+    EM_FE --> EM_OAUTH{Gmail<br/>connected?}:::decision
+    EM_OAUTH -- No --> OA1[/gmail/login - Google consent<br/>then /oauth/callback/]:::process
+    OA1 --> ENC[security/encryption.rs<br/>encrypt + store tokens]:::process
+    ENC --> EM_API
+    EM_OAUTH -- Yes --> EM_API[REST: /api/emails · /send · /me<br/>email/handler.rs]:::process
+
+    CH_FE --> WS_CHAT[WS /ws/chat<br/>chat/handler.rs::chat_ws]:::process
+    CH_FE --> CRYPTO[crypto/crypto.ts · keyStore.ts<br/>E2E encrypt]:::process
+    CRYPTO --> WS_CHAT
+
+    CL_FE --> WS_CALL[WS /ws/call<br/>call/handler.rs::call_ws<br/>WebRTC signaling]:::process
+
+    SC_FE --> SC_API[REST: /api/meetings CRUD<br/>scheduler/handler.rs]:::process
+    SC_API --> PROV{Meeting<br/>provider?}:::decision
+    PROV -- Google --> GCAL[scheduler/google_calendar.rs]:::process
+    PROV -- Zoom --> ZM[scheduler/zoom.rs]:::process
+    GCAL --> NOTIFY[send_meeting_emails<br/>to Gmail API]:::process
+    ZM --> NOTIFY
+
+    DR_FE --> DR_API[REST: /api/files · /files/upload<br/>drive/handler.rs]:::process
+    DR_API --> UP[(./uploads disk<br/>+ files table)]:::store
+
+    NT_FE --> NT_API[REST: /api/notes CRUD<br/>notes/handler.rs]:::process
+    AI_FE --> AI_API[POST /api/ai/chat<br/>ai/handler.rs]:::process
+    PF_FE --> US_API[REST: /api/profile · /accounts · /users<br/>routes/user.rs · account.rs]:::process
+
+    EM_API --> BE[Actix backend :8080<br/>main.rs · app_routes]:::backend
+    WS_CHAT --> BE
+    WS_CALL --> BE
+    SC_API --> BE
+    DR_API --> BE
+    NT_API --> BE
+    AI_API --> BE
+    US_API --> BE
+    NOTIFY --> BE
+
+    BE --> SECMID[security + middleware<br/>jwt · oauth · auth · logger · metrics]:::process
+    SECMID --> CACHE{Cache<br/>hit?}:::decision
+    CACHE -- Yes --> CACHEHIT[(Redis<br/>cache.rs)]:::store
+    CACHE -- No --> DB[(Postgres via sqlx<br/>users · email_accounts · emails<br/>messages · message_recipients<br/>meetings · notes · files)]:::store
+    CACHEHIT --> RESP
+    DB --> RESP[Build JSON / WS frame<br/>+ tracing logs]:::process
+
+    BE -.->|background| SYNC[start_sync_worker<br/>email/sync.rs every 30s]:::worker
+    BE -.->|background| BODY[start_body_worker<br/>email/body_worker.rs]:::worker
+    SYNC --> GMAIL[(Google Gmail API)]:::ext
+    BODY --> GMAIL
+    GCAL --> GCAPI[(Google Calendar API)]:::ext
+    ZM --> ZMAPI[(Zoom API)]:::ext
+    AI_API --> LLM[(LLM provider)]:::ext
+
+    RESP --> RENDER[Frontend renders result<br/>App.tsx lazy pages]:::process
+    RENDER --> DONE([User sees<br/>updated UI]):::endgood
+
+    classDef start fill:#1f9bd6,stroke:#0d7ab0,color:#fff,rx:24,ry:24
+    classDef process fill:#1f9bd6,stroke:#0d7ab0,color:#fff,rx:8,ry:8
+    classDef decision fill:#f5a623,stroke:#c97f0a,color:#fff
+    classDef backend fill:#1565c0,stroke:#0d47a1,color:#fff,rx:8,ry:8
+    classDef worker fill:#7e57c2,stroke:#4527a0,color:#fff,rx:8,ry:8
+    classDef store fill:#455a64,stroke:#263238,color:#fff,rx:8,ry:8
+    classDef ext fill:#26a69a,stroke:#00695c,color:#fff,rx:8,ry:8
+    classDef endgood fill:#f5a623,stroke:#c97f0a,color:#fff,rx:24,ry:24
+    classDef endbad fill:#e53935,stroke:#b71c1c,color:#fff,rx:24,ry:24

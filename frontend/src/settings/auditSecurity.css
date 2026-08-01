@@ -1,0 +1,530 @@
+.audit-security-page {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px 20px;
+  /* Own vertical scroll — the page host (.split-pane-body) clips overflow. */
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.audit-security-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+/* ── Tab bar: one boxed block per audit table; the active one is filled. ── */
+.audit-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.audit-tab {
+  appearance: none;
+  cursor: pointer;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.audit-tab:hover {
+  color: var(--color-text-primary);
+  border-color: var(--color-primary-action);
+}
+
+.audit-tab.active {
+  color: var(--color-on-primary);
+  background: var(--color-primary-action);
+  border-color: var(--color-primary-action);
+}
+
+/* With one table visible per tab, let it use most of the viewport height and
+   scroll internally instead of capping at the stacked-layout's 420px. */
+.audit-security-tabbed .audit-table-wrap--scroll {
+  max-height: calc(100vh - 320px);
+}
+
+/* Override the global marketing-size h1 (56px / -1.68px tracking) that these
+   in-app titles inherit — that oversized heading overlapped the subtitle.
+   Scoped to the whole page so the permission-denied title (rendered outside
+   .audit-security-header) is sized too. */
+.audit-security-page h1 {
+  margin: 0 0 4px;
+  font-size: 1.7rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.audit-security-header p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* User Audit page only: smaller heading + intro than the Audit Security page,
+   which shares the .audit-security-* chrome. */
+.user-audit-page .audit-security-header h1 {
+  font-size: 1.4rem;
+}
+
+.user-audit-page .audit-security-header p {
+  font-size: var(--text-sm);
+}
+
+.audit-security-header button,
+.audit-security-panel button {
+  border: 1px solid var(--color-border-muted);
+  background: var(--color-surface);
+  /* Theme-aware ink: near-white on the dark surface, near-black on light.
+     Without it the button text fell back to the browser default (black),
+     rendering invisible on the dark panel. */
+  color: var(--color-text-primary);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.audit-security-header button:disabled,
+.audit-security-panel button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.audit-security-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  margin-bottom: 18px;
+}
+
+.audit-security-panel h2 {
+  margin: 0 0 14px;
+  font-size: 17px;
+}
+
+.audit-security-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.audit-security-sub {
+  margin: -6px 0 12px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-md);
+}
+
+.audit-user-search {
+  min-width: 240px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-sm);
+  padding: 8px 11px;
+  font-size: var(--text-md);
+}
+
+.audit-filters,
+.siem-form {
+  display: grid;
+  gap: 12px;
+}
+
+.audit-filters {
+  grid-template-columns: 1.4fr 1fr 1fr 0.8fr auto;
+  align-items: end;
+}
+
+/* Date-range + email + activity filters for the user-activity table. */
+.audit-activity-filters {
+  grid-template-columns: 1fr 1fr 1.6fr 1fr auto;
+  margin-bottom: 14px;
+}
+
+/* User + activity + from + to filters for the emails-activity table. */
+.audit-email-filters {
+  grid-template-columns: 1.4fr 1fr 1.2fr 1.2fr auto;
+  margin-bottom: 14px;
+}
+
+/* User + activity + channel filters for the chat-activity table. */
+.audit-chat-filters {
+  grid-template-columns: 1.4fr 1fr 1.4fr auto;
+  margin-bottom: 14px;
+}
+
+.audit-filters label,
+.siem-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.audit-filters input,
+.audit-filters select,
+.siem-form input {
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: var(--text-md);
+}
+
+.audit-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.audit-summary span,
+.siem-meta span {
+  background: var(--color-surface-hover);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  padding: 4px 9px;
+}
+
+.user-audit-form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.user-audit-input {
+  flex: 1;
+  min-width: 240px;
+  max-width: 420px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: var(--text-md);
+}
+
+/* Submit is the form's primary action — a solid accent-blue CTA so it stands
+   out against the dark panel (whose surface matches the default button bg).
+   Overrides the shared `.audit-security-panel button` rule for this button only;
+   the panel's `:disabled { opacity }` still applies. */
+.user-audit-form button {
+  background: var(--color-primary-action);
+  color: var(--color-on-primary);
+  border: 1px solid transparent;
+}
+
+.user-audit-form button:not(:disabled):hover {
+  background: var(--color-primary-action-hover);
+}
+
+.audit-table-wrap {
+  overflow: auto;
+}
+
+/* Vertically scroll the user-activity table so a long sign-in history stays
+   inside the panel instead of growing the page. Sticky header stays visible. */
+.audit-table-wrap--scroll {
+  max-height: 420px;
+  overflow-y: auto;
+  /* Slide left/right to reach every column on narrow screens. */
+  overflow-x: auto;
+}
+
+.audit-table-wrap--scroll .audit-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-surface);
+}
+
+.audit-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.audit-table th,
+.audit-table td {
+  text-align: left;
+  padding: 8px 9px;
+  border-bottom: 1px solid var(--color-surface-tint-cool);
+  vertical-align: top;
+  /* Keep every cell on one line so the table keeps its full width and the
+     wrapper scrolls horizontally instead of squeezing columns to fit. */
+  white-space: nowrap;
+}
+
+.audit-table th {
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.audit-path {
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.audit-outcome {
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-indigo-mist);
+  color: var(--color-accent-indigo-deep);
+  padding: 2px 8px;
+  font-weight: 700;
+}
+
+.audit-outcome.allowed {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.audit-outcome.invalid,
+.audit-outcome.denied_scope,
+.audit-outcome.denied_expired,
+.audit-outcome.denied_revoked {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+}
+
+.audit-outcome.rate_limited {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.audit-activity {
+  border-radius: var(--radius-pill);
+  padding: 2px 8px;
+  font-weight: 700;
+  background: var(--color-surface-hover);
+  color: var(--color-text-secondary);
+}
+
+.audit-activity.registered {
+  background: var(--color-accent-purple-soft);
+  color: var(--color-accent-purple);
+}
+
+.audit-activity.login {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.audit-activity.logout {
+  background: var(--color-accent-indigo-mist);
+  color: var(--color-accent-indigo-deep);
+}
+
+.audit-activity.login_failed {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+}
+
+.audit-activity.password_change {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.audit-activity.email_sent {
+  background: var(--color-accent-indigo-mist);
+  color: var(--color-accent-indigo-deep);
+}
+
+.audit-activity.email_received {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.audit-activity.email_read {
+  background: var(--color-accent-purple-soft);
+  color: var(--color-accent-purple);
+}
+
+.audit-activity.email_deleted,
+.audit-activity.email_account_delete {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+}
+
+/* Chat activity badges. */
+.audit-activity.channel_created {
+  background: var(--color-accent-purple-soft);
+  color: var(--color-accent-purple);
+}
+
+.audit-activity.channel_joined {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.audit-activity.channel_left {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.audit-activity.call_audio,
+.audit-activity.call_video {
+  background: var(--color-accent-indigo-mist);
+  color: var(--color-accent-indigo-deep);
+}
+
+.audit-activity.call_failed,
+.audit-activity.call_missed {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+}
+
+/* Drive activity badges. */
+.audit-activity.file_upload,
+.audit-activity.folder_create {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.audit-activity.file_download {
+  background: var(--color-accent-indigo-mist);
+  color: var(--color-accent-indigo-deep);
+}
+
+.audit-activity.file_rename,
+.audit-activity.folder_rename {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.audit-activity.file_delete,
+.audit-activity.folder_delete {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+}
+
+/* Notes activity badges. */
+.audit-activity.note_created {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.audit-activity.note_renamed,
+.audit-activity.note_updated {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.audit-activity.note_deleted {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+}
+
+/* Tasks activity badges. */
+.audit-activity.task_created {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.audit-activity.task_status_changed {
+  background: var(--color-accent-indigo-mist);
+  color: var(--color-accent-indigo-deep);
+}
+
+.audit-activity.task_updated {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.audit-activity.task_deleted {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+}
+
+/* Calendar activity badges. */
+.audit-activity.meeting_created {
+  background: var(--color-accent-purple-soft);
+  color: var(--color-accent-purple);
+}
+
+.audit-activity.meeting_invited {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.audit-activity.meeting_updated {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.audit-activity.meeting_canceled {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+}
+
+.audit-security-empty {
+  color: var(--color-text-muted);
+  padding: 14px 0;
+}
+
+.audit-security-error,
+.audit-security-success {
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  font-size: var(--text-md);
+}
+
+.audit-security-error {
+  background: var(--color-danger-soft-strong);
+  color: var(--color-danger);
+}
+
+.audit-security-success {
+  background: var(--color-success-soft-tint);
+  color: var(--color-success-text-emerald);
+}
+
+.siem-form {
+  max-width: 760px;
+}
+
+.siem-toggle {
+  flex-direction: row !important;
+  align-items: center;
+}
+
+.siem-toggle input {
+  width: auto;
+}
+
+.siem-meta,
+.siem-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.siem-actions button:first-child {
+  background: var(--color-accent-indigo-mid);
+  border-color: var(--color-accent-indigo-mid);
+  color: var(--color-surface);
+}
+
+@media (max-width: 860px) {
+  .audit-security-header,
+  .audit-security-panel-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .audit-filters {
+    grid-template-columns: 1fr;
+  }
+}

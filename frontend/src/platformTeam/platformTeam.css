@@ -1,0 +1,754 @@
+.pt-page {
+  /* Slim outer band so the logs/visitors tables use the full pane width.
+     Kept small (not 0) because .pt-header has no padding of its own — 0 would
+     push the page title flush to the corner. */
+  padding: 8px 12px;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--text-color, var(--color-text-primary));
+}
+
+.pt-header h1 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.pt-header p {
+  margin: 0;
+  color: var(--text-muted, var(--color-text-muted));
+  font-size: 13px;
+}
+
+.pt-banner {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  background: var(--color-danger-soft-strong);
+  color: var(--color-danger-strong);
+  border: 1px solid var(--color-danger-border);
+}
+
+.pt-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.pt-stat {
+  background: var(--panel-bg, var(--color-surface));
+  border: 1px solid var(--panel-border, var(--color-border));
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.pt-stat-label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted, var(--color-text-muted));
+  margin-bottom: 6px;
+}
+
+.pt-stat-value {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.pt-stat-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted, var(--color-text-muted));
+  margin-top: 4px;
+}
+
+.pt-stat.alert .pt-stat-value {
+  color: var(--color-danger);
+}
+
+.pt-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.pt-grid.full {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 880px) {
+  .pt-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pt-panel {
+  background: var(--panel-bg, var(--color-surface));
+  border: 1px solid var(--panel-border, var(--color-border));
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.pt-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.pt-panel-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.pt-panel-head a,
+.pt-panel-head .pt-link {
+  font-size: 12px;
+  color: var(--accent-color, var(--color-primary-action));
+  text-decoration: none;
+}
+
+/* Horizontal scroll container for log tables with drag-resizable columns.
+   The table inside carries an explicit pixel width (sum of the column widths),
+   so when the user drags a column wider than the pane it scrolls sideways
+   instead of squashing. See useResizableColumns. */
+.pt-table-scroll {
+  overflow-x: auto;
+}
+
+/* Resizable header cell: hosts a drag grip on its right edge. Generic version
+   of the App Logs `.logs-th` / `.col-resize-handle`, so Visitors / User Logs
+   can share it. */
+.pt-th-resizable {
+  position: relative;
+}
+
+.pt-col-resize-handle {
+  position: absolute;
+  top: 0;
+  right: -4px; /* straddle the border so it's easy to grab */
+  width: 9px;
+  height: 100%;
+  cursor: col-resize;
+  user-select: none;
+  z-index: 1;
+}
+
+.pt-col-resize-handle::after {
+  content: "";
+  position: absolute;
+  top: 18%;
+  right: 4px;
+  height: 64%;
+  width: 1px;
+  background: var(--panel-border, var(--color-border));
+}
+
+.pt-col-resize-handle:hover::after,
+.pt-col-resize-handle:active::after {
+  background: var(--color-primary-action);
+  width: 2px;
+}
+
+.pt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.pt-table th,
+.pt-table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--panel-border, var(--color-border));
+  vertical-align: middle;
+}
+
+.pt-table th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted, var(--color-text-muted));
+  background: var(--panel-subtle, var(--color-surface-tint));
+}
+
+.pt-table td.right,
+.pt-table th.right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Details column (email from/to/subject etc.) — cap width and ellipsize so a
+   long subject doesn't blow out the row; full text is in the title tooltip.
+   Real values keep the default (primary) text color; only empty cells fade
+   back via .pt-empty-cell. */
+.pt-table td.pt-details {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Location column (city, state, country) — same ellipsize-with-tooltip
+   treatment as Details so a long place name doesn't blow out the row. */
+.pt-table td.pt-loc {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Placeholder for empty/unknown cell values (Anonymous, "—", "-"). The ONLY
+   thing dimmed in a data row — real values all read at primary contrast so the
+   table scans uniformly. */
+.pt-empty-cell {
+  color: var(--text-muted, var(--color-text-muted));
+}
+
+.pt-table code {
+  font-size: 12px;
+  background: var(--panel-subtle, var(--color-surface-hover));
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.pt-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+.pt-pill.ok,
+.pt-pill.allowed,
+.pt-pill.active,
+.pt-pill.trialing,
+.pt-pill.paid,
+.pt-pill.closed {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+.pt-pill.error,
+.pt-pill.denied_scope,
+.pt-pill.denied_expired,
+.pt-pill.denied_revoked,
+.pt-pill.rate_limited,
+.pt-pill.invalid,
+.pt-pill.past_due {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+}
+.pt-pill.warn,
+.pt-pill.pending {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+.pt-pill.info,
+.pt-pill.open,
+.pt-pill.free {
+  background: var(--color-accent-indigo-soft);
+  color: var(--color-accent-indigo-deep);
+}
+
+/* Registration-type badges (auth_provider). */
+.pt-pill.provider-google {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+}
+.pt-pill.provider-microsoft {
+  background: var(--color-accent-indigo-soft);
+  color: var(--color-accent-indigo-deep);
+}
+.pt-pill.provider-local {
+  background: var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+.pt-reg-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.pt-empty {
+  padding: 20px;
+  text-align: center;
+  color: var(--text-muted, var(--color-text-muted));
+  font-size: 13px;
+}
+
+.pt-loader {
+  padding: 40px;
+  text-align: center;
+  color: var(--text-muted, var(--color-text-muted));
+}
+
+/* Welcome / member page */
+.pt-welcome-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.pt-welcome-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  background: var(--panel-bg, var(--color-surface));
+  border: 1px solid var(--panel-border, var(--color-border));
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+  transition:
+    transform 0.12s ease,
+    border-color 0.12s ease;
+}
+
+.pt-welcome-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-color, var(--color-primary-action));
+}
+
+.pt-welcome-tile .icon {
+  font-size: 22px;
+}
+
+.pt-welcome-tile strong {
+  font-size: 14px;
+}
+
+.pt-welcome-tile span {
+  font-size: 12px;
+  color: var(--text-muted, var(--color-text-muted));
+}
+
+.pt-link-btn {
+  background: var(--accent-color, var(--color-primary-action));
+  color: var(--color-on-primary);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+/* Secrets page */
+.api-secrets-form,
+.api-secrets-test {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.api-secrets-form > label,
+.api-secrets-test > label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted, var(--color-text-muted));
+}
+
+.api-secrets-form input,
+.api-secrets-form select,
+.api-secrets-test input,
+.api-secrets-test select {
+  padding: 8px 10px;
+  border: 1px solid var(--panel-border, var(--color-border-muted));
+  border-radius: 6px;
+  font-size: 13px;
+  background: var(--panel-bg, var(--color-surface));
+  color: var(--text-color, var(--color-text-primary));
+}
+
+.api-secrets-checkbox {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 6px;
+  font-weight: 400 !important;
+  color: var(--text-color, var(--color-text-primary)) !important;
+}
+
+.api-secrets-scopes {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 6px;
+  border: 1px solid var(--panel-border, var(--color-border));
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.api-secrets-scopes legend {
+  font-size: 12px;
+  color: var(--text-muted, var(--color-text-muted));
+  padding: 0 4px;
+}
+
+.api-secrets-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.api-secrets-reveal {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: var(--color-warning-soft-pale);
+  color: var(--color-warning-darker);
+  border: 1px solid var(--color-warning-soft-amber);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.api-secrets-raw {
+  display: block;
+  padding: 8px 10px;
+  background: var(--color-surface);
+  border: 1px dashed var(--color-warning-deep);
+  border-radius: 6px;
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+  word-break: break-all;
+  user-select: all;
+}
+
+.api-secrets-result {
+  margin-top: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border, var(--color-border));
+  overflow: hidden;
+}
+
+.api-secrets-result.ok {
+  border-color: var(--color-success-border-emerald);
+}
+.api-secrets-result.fail {
+  border-color: var(--color-danger-strong-soft);
+}
+
+.api-secrets-result-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+  background: var(--panel-subtle, var(--color-surface-tint));
+  border-bottom: 1px solid var(--panel-border, var(--color-border));
+}
+
+.api-secrets-result-body {
+  margin: 0;
+  padding: 12px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  background: var(--panel-bg, var(--color-surface));
+  max-height: 320px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+html[data-theme="dark"] .api-secrets-reveal {
+  background: var(--color-dark-amber-chip-bg);
+  color: var(--color-warning-soft-amber);
+  border-color: var(--color-warning);
+}
+html[data-theme="dark"] .api-secrets-raw {
+  background: var(--color-text-ink);
+  color: var(--color-warning-soft-amber);
+}
+
+.pt-filter-select {
+  margin-left: auto;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+/* ── User Logs: a tab bar selects one of three tables; the active table fills
+   the viewport and scrolls internally instead of growing the whole page.
+   Scoped to .pt-userlogs so other platform-team pages that share
+   .pt-page / .pt-panel are untouched. */
+.pt-userlogs {
+  /* Fill the height the split-pane gives us and never scroll the page itself —
+     the active panel owns its own scroll. */
+  flex: 1 1 0;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pt-userlogs .pt-header {
+  flex: 0 0 auto;
+}
+
+/* Tab bar: a non-shrinking row of separate, boxed blocks between the header
+   and the table — each tab is its own bordered card, the active one filled. */
+.pt-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.pt-tab {
+  appearance: none;
+  cursor: pointer;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted, var(--color-text-muted));
+  background: var(--panel-bg, var(--color-surface));
+  border: 1px solid var(--panel-border, var(--color-border));
+  border-radius: 10px;
+}
+
+.pt-tab:hover {
+  color: var(--text-color, var(--color-text-primary));
+  border-color: var(--accent-color, var(--color-primary-action));
+}
+
+.pt-tab.active {
+  color: var(--color-on-primary);
+  background: var(--accent-color, var(--color-primary-action));
+  border-color: var(--accent-color, var(--color-primary-action));
+}
+
+.pt-userlogs .pt-panel {
+  /* The active block is a flex column: fixed head + a scrollable body that
+     takes the rest. min-height:0 lets the inner scroll area actually shrink.
+     flex:1 makes the single visible panel fill all remaining height. */
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pt-userlogs .pt-panel-head {
+  flex: 0 0 auto;
+}
+
+/* The table wrapper becomes the per-block scroll viewport (both axes). */
+.pt-userlogs .pt-table-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Keep column headers visible while scrolling rows inside a block. */
+.pt-userlogs .pt-table-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel-bg, var(--color-surface));
+}
+
+/* Clickable ticket rows + the ticket-detail modal (Support Console). */
+.pt-row-clickable {
+  cursor: pointer;
+}
+.pt-row-clickable:hover {
+  background: var(--color-surface-muted, var(--color-surface-hover));
+}
+
+.ticket-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 48px 16px;
+  overflow-y: auto;
+  z-index: 1000;
+}
+
+.ticket-modal {
+  background: var(--color-surface, #fff);
+  color: var(--color-text);
+  width: min(720px, 100%);
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  padding: 24px 28px 28px;
+}
+
+.ticket-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.ticket-modal-head h2 {
+  margin: 0 0 2px;
+}
+.ticket-modal-sub {
+  font-size: var(--text-xs, 0.75rem);
+  color: var(--color-text-muted);
+}
+.ticket-modal-close {
+  background: none;
+  border: none;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--color-text-muted);
+}
+.ticket-modal-close:hover {
+  color: var(--color-text);
+}
+
+.ticket-modal-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin: 0 0 20px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+.ticket-modal-meta dt {
+  font-size: var(--text-xs, 0.75rem);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+  margin-bottom: 2px;
+}
+.ticket-modal-meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ticket-modal-section {
+  margin-bottom: 20px;
+}
+.ticket-modal-section h3 {
+  margin: 0 0 8px;
+  font-size: var(--text-sm, 0.875rem);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+.ticket-modal-desc {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.ticket-modal-muted {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.ticket-attach-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 14px;
+}
+.ticket-attach {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.ticket-attach-img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  cursor: zoom-in;
+  display: block;
+}
+.ticket-attach-file {
+  display: block;
+  text-align: left;
+  padding: 14px 12px;
+  border: 1px dashed var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface-muted, var(--color-surface-hover));
+  cursor: pointer;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ticket-attach-file:hover {
+  border-style: solid;
+}
+.ticket-attach-meta {
+  font-size: var(--text-xs, 0.75rem);
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Embedded log views inside Analytics collapsible blocks — neutralize the
+   embedded page's full-page chrome and hide its own header so it fits inside
+   the .pt-panel block. */
+.pt-log-embed .pt-page,
+.pt-log-embed .audit-security-page,
+.pt-log-embed .trace-page {
+  padding: 0;
+  min-height: 0;
+  background: transparent;
+}
+.pt-log-embed .pt-header,
+.pt-log-embed .audit-security-header,
+.pt-log-embed .trace-header {
+  display: none;
+}
+
+.pt-log-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pt-panel-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-color, var(--color-text-primary));
+  text-align: left;
+}
+
+.pt-panel-caret {
+  display: inline-block;
+  transition: transform 0.15s ease;
+  color: var(--text-muted, var(--color-text-muted));
+}
+.pt-panel-caret.open {
+  transform: rotate(90deg);
+}
+
+.pt-log-embed {
+  margin-top: 12px;
+}

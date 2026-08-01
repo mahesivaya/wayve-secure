@@ -1,0 +1,160 @@
+/* This panel was originally authored against a foreign variable namespace
+   (--card-bg / --text-color / --border-color / --accent-color …) that the app
+   theme never defines, so every rule fell back to its light-mode literal (e.g.
+   #fff) and the block stayed white in dark mode. Use the same --color-* tokens
+   as the surrounding Tasks blocks so it tracks the theme. */
+.jira-panel {
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  background: var(--color-pane);
+}
+
+.jira-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.jira-panel-title {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.jira-panel-account {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jira-panel-account--off {
+  font-style: italic;
+}
+
+.jira-panel-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.jira-btn {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border-radius: 7px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.jira-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.jira-btn--primary {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.jira-panel-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+  margin-top: 12px;
+}
+
+.jira-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.jira-field input {
+  border: 1px solid var(--color-input-border);
+  border-radius: 7px;
+  padding: 7px 9px;
+  font-size: 0.9rem;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.jira-panel-form > .jira-btn--primary {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.jira-import-scope {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.jira-jql-input {
+  border: 1px solid var(--color-input-border);
+  border-radius: 7px;
+  padding: 7px 9px;
+  font-size: 0.85rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.jira-jql-hint {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.jira-jql-hint code {
+  font-size: 0.78rem;
+  background: var(--color-surface-hover);
+  padding: 0 4px;
+  border-radius: 4px;
+}
+
+.jira-panel-notice {
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  color: var(--color-success);
+}
+
+.jira-panel-error {
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  color: var(--color-danger);
+}
+
+.jira-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--color-primary);
+  color: var(--color-primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-decoration: none;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.jira-badge--link:hover {
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+@media (max-width: 560px) {
+  .jira-panel-form {
+    grid-template-columns: 1fr;
+  }
+}

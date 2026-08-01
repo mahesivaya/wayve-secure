@@ -1,0 +1,24 @@
+---
+title: "Slide 1 — Auth & Routing"
+---
+flowchart LR
+    START([User opens rwayve]):::start --> BOOT[main.tsx<br/>BrowserRouter + AuthProvider<br/>installDevLog]:::process
+    BOOT --> AUTHCHK{Has valid<br/>JWT in storage?}:::decision
+
+    AUTHCHK -- No --> LOGIN[auth/Login.tsx<br/>auth/Register.tsx<br/>api/Auth.ts]:::process
+    LOGIN --> AUTHAPI[POST /api/login<br/>POST /api/register<br/>routes/auth.rs]:::process
+    AUTHAPI --> JWT[security/jwt.rs<br/>sign + verify token<br/>security/encryption.rs hashes pw]:::process
+    JWT --> CRED{Credentials<br/>valid?}:::decision
+    CRED -- No --> ERR([Show error<br/>stay on login]):::endbad
+    CRED -- Yes --> SET[AuthContext setUser<br/>persist JWT to localStorage]:::process
+
+    AUTHCHK -- Yes --> SET
+    SET --> GUARD[components/ProtectedRoute.tsx<br/>guards every /*]:::process
+    GUARD --> LAYOUT[components/Layout.tsx<br/>+ Header.tsx]:::process
+    LAYOUT --> HOME([navigate /home<br/>ready to pick a feature]):::endgood
+
+    classDef start fill:#1f9bd6,stroke:#0d7ab0,color:#fff,rx:24,ry:24
+    classDef process fill:#1f9bd6,stroke:#0d7ab0,color:#fff,rx:8,ry:8
+    classDef decision fill:#f5a623,stroke:#c97f0a,color:#fff
+    classDef endgood fill:#f5a623,stroke:#c97f0a,color:#fff,rx:24,ry:24
+    classDef endbad fill:#e53935,stroke:#b71c1c,color:#fff,rx:24,ry:24

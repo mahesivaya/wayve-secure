@@ -1,0 +1,427 @@
+.ai-chat {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--color-canvas);
+  min-height: 0;
+}
+
+.ai-chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-pane);
+  flex-shrink: 0;
+}
+
+.ai-chat-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.ai-chat-icon {
+  font-size: var(--text-3xl);
+}
+
+.ai-chat-sub {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Non-uppercased model name shown next to the provider pill. */
+.ai-chat-model {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.ai-chat-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-chat-clear,
+.ai-chat-settings {
+  padding: 5px 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.ai-chat-clear:hover:not(:disabled),
+.ai-chat-settings:hover:not(:disabled) {
+  background: var(--color-primary-hover-soft);
+}
+
+.ai-chat-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--color-canvas);
+}
+
+.ai-chat-empty {
+  margin: auto;
+  text-align: center;
+  color: var(--color-text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-chat-empty-icon {
+  font-size: 44px;
+  opacity: 0.4;
+}
+
+.ai-chat-empty-title {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.ai-chat-empty-hint {
+  font-size: var(--text-md);
+  max-width: 280px;
+}
+
+.ai-msg {
+  display: flex;
+}
+
+.ai-msg-user {
+  justify-content: flex-end;
+}
+
+.ai-msg-model {
+  justify-content: flex-start;
+}
+
+.ai-msg-bubble {
+  max-width: 70%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: var(--text-lg);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.ai-msg-user .ai-msg-bubble {
+  background: var(--color-primary-action);
+  color: var(--color-surface);
+  border-bottom-right-radius: 4px;
+}
+
+.ai-msg-model .ai-msg-bubble {
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+  border-bottom-left-radius: 4px;
+}
+
+/* Typing indicator: 3 dots that pulse while we wait on Gemini. */
+.ai-msg-typing {
+  display: inline-flex;
+  gap: 4px;
+  padding: 14px 16px;
+}
+
+.ai-msg-typing span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-input-border-strong);
+  animation: ai-typing 1.2s infinite ease-in-out;
+}
+
+.ai-msg-typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.ai-msg-typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes ai-typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.ai-chat-error {
+  margin: 0 20px 8px;
+  padding: 8px 12px;
+  background: var(--color-danger-soft);
+  color: var(--color-danger-strong);
+  border: 1px solid var(--color-danger-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-md);
+}
+
+.ai-chat-input-row {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-canvas);
+  flex-shrink: 0;
+}
+
+.ai-chat-input {
+  flex: 1;
+  resize: none;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: var(--radius-md);
+  font-size: var(--text-lg);
+  font-family: inherit;
+  line-height: 1.5;
+  outline: none;
+  transition: 0.15s;
+  min-height: 44px;
+  max-height: 160px;
+  /* Match the page background instead of a stark white box. */
+  background: var(--color-canvas);
+  color: var(--color-text-primary);
+}
+
+.ai-chat-input:focus {
+  border-color: var(--color-primary-action);
+  box-shadow: 0 0 0 3px rgb(37, 99, 235, 0.15);
+}
+
+.ai-chat-input:disabled {
+  background: var(--color-surface-tint);
+  color: var(--color-input-border-strong);
+}
+
+.ai-chat-send {
+  padding: 0 20px;
+  background: var(--color-primary-action);
+  color: var(--color-surface);
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.15s;
+  min-width: 80px;
+}
+
+.ai-chat-send:hover:not(:disabled) {
+  background: var(--color-primary-action-hover);
+}
+
+.ai-chat-send:disabled {
+  background: var(--color-primary-border);
+  cursor: default;
+}
+
+/* Empty state: center the intro + composer in the middle of the page (like a
+   search box). As soon as the first message is sent the composer drops back to
+   the bottom (the default `.ai-chat-input-row` rules above). */
+.ai-chat-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+}
+
+.ai-chat-stage .ai-chat-empty {
+  margin: 0;
+}
+
+.ai-chat-stage .ai-chat-input-row {
+  width: 100%;
+  max-width: 640px;
+  padding: 0;
+  border-top: none;
+}
+
+/* ── Draft email cards ─────────────────────────────────────────────
+   A pending action the assistant proposed. Nothing is sent until the
+   user clicks "Confirm & send"; the send goes through /api/emails, the
+   same endpoint the compose window uses. */
+.ai-draft {
+  align-self: stretch;
+  max-width: 680px;
+  margin: 4px 0 4px auto;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 12px);
+  background: var(--color-pane);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ai-draft-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.ai-draft-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-sm);
+}
+
+.ai-draft-row > span:first-child {
+  flex: 0 0 64px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.ai-draft-val {
+  color: var(--color-text-primary);
+  word-break: break-word;
+}
+
+/* Editable subject + body — clean compose fields on neutral tokens (inherit the
+   UI font, not monospace) so they read right across themes. */
+.ai-draft-input,
+.ai-draft-body-input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.ai-draft-input {
+  flex: 1 1 auto;
+}
+
+.ai-draft-body-input {
+  min-height: 120px;
+  max-height: 320px;
+  resize: vertical;
+}
+
+.ai-draft-input:focus,
+.ai-draft-body-input:focus {
+  outline: none;
+  border-color: var(--color-primary, #2563eb);
+  box-shadow: 0 0 0 2px
+    color-mix(in srgb, var(--color-primary, #2563eb) 25%, transparent);
+}
+
+.ai-draft-input:disabled,
+.ai-draft-body-input:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.ai-draft-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+}
+
+.ai-draft-body {
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.ai-draft-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.ai-draft-confirm,
+.ai-draft-cancel {
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--color-border);
+}
+
+.ai-draft-confirm {
+  background: var(--color-primary, #2563eb);
+  border-color: var(--color-primary, #2563eb);
+  color: #fff;
+}
+
+.ai-draft-confirm:disabled,
+.ai-draft-cancel:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.ai-draft-cancel {
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+}
+
+.ai-draft-sent {
+  align-self: flex-end;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-success, #16a34a);
+}

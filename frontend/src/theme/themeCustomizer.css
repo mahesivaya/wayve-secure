@@ -1,0 +1,702 @@
+/* Theme customizer — macro-style dark panel with 2D color grid, segmented
+   sliders, and a preset gallery. The customizer always renders on a dark
+   surface (regardless of the active theme) so the colored dots in the grid
+   have good contrast — matching the screenshot from macro.app. */
+
+.theme-customizer {
+  --tc-bg: var(--color-customizer-bg);
+  --tc-bg-soft: var(--color-customizer-bg-soft);
+  --tc-border: var(--color-customizer-border);
+  --tc-text: var(--color-customizer-text);
+  --tc-text-muted: var(--color-customizer-text-muted);
+  --tc-handle: var(--color-customizer-handle);
+
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  background: var(--tc-bg);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--radius-md);
+  color: var(--tc-text);
+}
+
+/* Header row: tabs (left) + mode toggle (center-right) + reset (right) */
+.theme-customizer-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Header tool icons (save · dice · contrast) — thin line-art buttons, pushed
+   to the right next to the name field. Replaces the old conic-gradient wheel. */
+.theme-header-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.theme-icon-btn {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--tc-text-muted);
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.theme-icon-btn:hover {
+  color: var(--tc-text);
+  border-color: var(--tc-border);
+  background: var(--tc-bg-soft);
+}
+
+.theme-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Name field in the header (macro layout): sits on the right of the tools. */
+.theme-name-input--header {
+  flex: 0 1 220px;
+  min-width: 130px;
+}
+
+.theme-customizer-reset {
+  padding: 5px 12px;
+  background: transparent;
+  border: 1px solid var(--tc-border);
+  color: var(--tc-text-muted);
+  font-size: var(--text-sm);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.theme-customizer-reset:hover {
+  color: var(--tc-text);
+  border-color: var(--tc-text-muted);
+}
+
+/* =================== Preset gallery =================== */
+
+.theme-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.theme-preset-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: var(--tc-bg-soft);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-align: left;
+  color: var(--tc-text);
+  transition:
+    border-color 0.15s,
+    transform 0.1s;
+}
+
+.theme-preset-card:hover {
+  border-color: var(--tc-text-muted);
+  transform: translateY(-1px);
+}
+
+.theme-preset-card.active {
+  border-color: var(--tc-handle);
+  box-shadow: 0 0 0 1px var(--tc-handle);
+}
+
+.theme-preset-swatch {
+  position: relative;
+  width: 100%;
+  height: 70px;
+  border: 1px solid;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 3px;
+}
+
+.theme-preset-swatch-dot {
+  position: absolute;
+  top: 8px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.theme-preset-swatch-dot:nth-child(1) {
+  left: 10px;
+}
+.theme-preset-swatch-dot:nth-child(2) {
+  left: 28px;
+}
+.theme-preset-swatch-dot:nth-child(3) {
+  left: 46px;
+}
+
+.theme-preset-swatch-bar {
+  height: 5px;
+  border-radius: 3px;
+  width: 70%;
+}
+
+.theme-preset-swatch-bar-short {
+  width: 45%;
+  opacity: 0.6;
+}
+
+.theme-preset-name {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.theme-preset-desc {
+  font-size: var(--text-sm);
+  color: var(--tc-text-muted);
+  line-height: 1.3;
+}
+
+.theme-preset-mode {
+  font-size: var(--text-xs);
+  color: var(--tc-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+
+/* =================== Custom panel =================== */
+
+.theme-custom-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ---- 2D color grid ---- */
+
+.color-grid {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  background: var(--tc-bg);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--radius-sm);
+  cursor: crosshair;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.color-grid:focus {
+  outline: 1px solid var(--tc-text-muted);
+  outline-offset: 1px;
+}
+
+.color-grid-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.color-grid-marker {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  margin-top: -9px;
+  border: 2px solid var(--tc-handle);
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.4),
+    0 2px 4px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  transition: background 0.05s linear;
+}
+
+/* ---- sliders ---- */
+
+.theme-custom-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.theme-custom-row {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: center;
+  gap: 14px;
+}
+
+.theme-custom-row label {
+  font-size: var(--text-md);
+  color: var(--tc-text-muted);
+  font-weight: 500;
+}
+
+.tick-slider {
+  position: relative;
+  height: 22px;
+  cursor: pointer;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+}
+
+.tick-slider:focus {
+  outline: 1px solid var(--tc-text-muted);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.tick-slider-track {
+  width: 100%;
+  height: 14px;
+  border: 1px solid var(--tc-border);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+/* Segmented track — vertical hairlines like a ruler. */
+.tick-slider--ticks .tick-slider-track {
+  background:
+    repeating-linear-gradient(
+      to right,
+      transparent 0,
+      transparent calc(2.5% - 1px),
+      var(--tc-border) calc(2.5% - 1px),
+      var(--tc-border) 2.5%
+    ),
+    var(--tc-bg);
+}
+
+/* Gradient track — inline-styled trackBackground overrides this; the fallback
+   is just the bg so the slider is still visible if no gradient is passed. */
+.tick-slider--gradient .tick-slider-track {
+  background: var(--tc-bg-soft);
+}
+
+.tick-slider-handle {
+  position: absolute;
+  width: 14px;
+  height: 18px;
+  margin-left: -7px;
+  background: var(--tc-handle);
+  border-radius: 2px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+/* ---- actions ---- */
+
+.theme-custom-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.theme-customizer-apply {
+  padding: 9px 18px;
+  background: var(--tc-handle);
+  color: var(--tc-bg);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.theme-customizer-apply:hover {
+  background: var(--tc-text);
+}
+
+.theme-customizer-revert {
+  padding: 9px 16px;
+  background: transparent;
+  border: 1px solid var(--tc-border);
+  color: var(--tc-text-muted);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-md);
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.theme-customizer-revert:hover {
+  color: var(--tc-text);
+  border-color: var(--tc-text-muted);
+}
+
+/* ---------- Quick background swatch row (macro-style) ---------- */
+.theme-bg-quick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.theme-bg-quick-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tc-text-muted);
+}
+
+.theme-bg-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.theme-bg-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--tc-border);
+  cursor: pointer;
+  padding: 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition:
+    transform 0.12s ease,
+    border-color 0.12s ease;
+}
+
+.theme-bg-swatch:hover {
+  transform: translateY(-2px) scale(1.06);
+  border-color: var(--tc-text-muted);
+}
+
+.theme-bg-swatch.active {
+  border-color: var(--color-primary-action, #38bdf8);
+  box-shadow:
+    0 0 0 2px var(--color-primary-action, #38bdf8),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+/* =================== Advanced toolbar (name · save · 🎲 · 📋 · import) =================== */
+.theme-advanced-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.theme-name-input {
+  flex: 1 1 140px;
+  min-width: 120px;
+  padding: 8px 10px;
+  background: var(--tc-bg-soft);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--radius-sm);
+  color: var(--tc-text);
+  font-size: var(--text-md);
+}
+
+.theme-name-input:focus {
+  outline: none;
+  border-color: var(--tc-text-muted);
+}
+
+.theme-tool-btn {
+  padding: 8px 12px;
+  background: var(--tc-bg-soft);
+  border: 1px solid var(--tc-border);
+  color: var(--tc-text);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-md);
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.theme-tool-btn:hover {
+  border-color: var(--tc-text-muted);
+}
+
+.theme-tool-save {
+  font-weight: 600;
+}
+
+/* ---- import box ---- */
+.theme-import {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.theme-import-text {
+  width: 100%;
+  resize: vertical;
+  padding: 8px 10px;
+  background: var(--tc-bg-soft);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--radius-sm);
+  color: var(--tc-text);
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-sm);
+}
+
+.theme-import-error {
+  font-size: var(--text-sm);
+  color: var(--color-danger, #f87171);
+}
+
+.theme-import-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* =================== Library (Themes / UI) =================== */
+.theme-lib {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 1px solid var(--tc-border);
+  padding-top: 12px;
+}
+
+.theme-lib-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  background: var(--tc-bg-soft);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--radius-pill);
+  padding: 3px;
+  gap: 2px;
+}
+
+.theme-lib-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.theme-lib-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--tc-bg-soft);
+  border: 1px solid var(--tc-border);
+  border-radius: var(--radius-sm);
+}
+
+.theme-lib-row.active {
+  border-color: var(--tc-handle);
+  box-shadow: 0 0 0 1px var(--tc-handle);
+}
+
+.theme-lib-apply {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--tc-text);
+  cursor: pointer;
+  text-align: left;
+}
+
+.theme-row-swatch {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 26px;
+  border: 1px solid;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.theme-row-swatch > span {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+}
+
+.theme-row-swatch > span:nth-child(1) {
+  left: 5px;
+}
+.theme-row-swatch > span:nth-child(2) {
+  left: 17px;
+}
+.theme-row-swatch > span:nth-child(3) {
+  left: 29px;
+}
+
+.theme-lib-name {
+  font-size: var(--text-md);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.theme-lib-rename {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 3px 6px;
+  background: var(--tc-bg);
+  border: 1px solid var(--tc-text-muted);
+  border-radius: var(--radius-sm);
+  color: var(--tc-text);
+  font-size: var(--text-md);
+}
+
+.theme-lib-icon {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--tc-text-muted);
+  cursor: pointer;
+  font-size: var(--text-md);
+  transition: 0.15s;
+}
+
+.theme-lib-icon:hover {
+  border-color: var(--tc-border);
+  color: var(--tc-text);
+}
+
+.theme-lib-delete:hover {
+  color: var(--color-danger, #f87171);
+  border-color: var(--color-danger, #f87171);
+}
+
+.theme-lib-empty {
+  font-size: var(--text-sm);
+  color: var(--tc-text-muted);
+  padding: 6px 2px;
+}
+
+/* =================== UI scoped knobs =================== */
+.theme-ui-knobs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.theme-ui-warning {
+  font-size: var(--text-sm);
+  color: var(--color-warning, #fbbf24);
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  line-height: 1.35;
+}
+
+.theme-ui-row {
+  display: grid;
+  grid-template-columns: 90px 40px auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.theme-ui-row label {
+  font-size: var(--text-md);
+  color: var(--tc-text-muted);
+  font-weight: 500;
+}
+
+.theme-ui-color {
+  width: 40px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--tc-border);
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+
+/* App-font dropdown at the top of the UI tab (platform owner only). Unlike the
+   per-role color overrides below it, this is a platform-wide setting. */
+.theme-ui-font {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.theme-ui-font > label {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.theme-ui-font-select {
+  padding: 7px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: var(--text-sm, 0.85rem);
+  cursor: pointer;
+}
+
+.theme-ui-font-select:focus-visible {
+  outline: none;
+  border-color: var(--color-primary-action, #2563eb);
+  box-shadow: 0 0 0 3px rgb(37 99 235 / 0.2);
+}
+
+.theme-ui-font-note {
+  margin: 0;
+  font-size: var(--text-xs, 0.7rem);
+  color: var(--color-text-muted);
+}
+
+/* Stack of per-scope font dropdowns (Your / Organization / Platform). */
+.theme-ui-fonts {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--color-border);
+}
+.theme-ui-fonts .theme-ui-font {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: none;
+}

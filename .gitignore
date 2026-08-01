@@ -1,0 +1,22 @@
+node_modules
+
+# secrets — never commit
+*.pem
+*.key
+client_secret*.json
+test-users.txt
+.env
+.env.*
+!.env*.example
+
+# local junk / runtime state
+.DS_Store
+logs/
+uploads/
+trash/
+outputs/
+*.tar.gz
+
+# build artifacts (exceed GitHub's 100MB limit)
+frontend/dist/
+infra/geoip/*.mmdb

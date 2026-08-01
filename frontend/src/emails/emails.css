@@ -1,0 +1,2566 @@
+/* ================= OAUTH ERROR BANNER =================
+   Shown above the sidebar+list when the OAuth callback redirected back
+   with ?error=... (currently only `email_in_use` from the cross-user
+   duplicate-account gate in `email::account::email_owned_by_other_user`).
+   `position: absolute` keeps it from displacing the flex layout below. */
+.oauth-error-banner {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  max-width: min(640px, calc(100% - 32px));
+  padding: 12px 14px;
+  border: 1px solid var(--color-danger-strong-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft-strong);
+  color: var(--color-danger-strong);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  box-shadow: 0 10px 24px rgb(15, 23, 42, 0.12);
+}
+
+.oauth-error-message {
+  /* Leave room for the dismiss × pinned to the top-right corner. */
+  padding-right: 20px;
+  line-height: 1.45;
+}
+
+.oauth-error-dismiss {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border: none;
+  background: transparent;
+  color: var(--color-danger-strong);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+  border-radius: var(--radius-sm);
+}
+
+.oauth-error-dismiss:hover {
+  background: var(--color-danger-soft);
+}
+
+.oauth-error-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+/* Primary CTA — mirrors the Compose button's filled-primary look so the
+   "sign in to the other account" action reads as the obvious next step. */
+.oauth-error-action {
+  padding: var(--space-5) calc(var(--space-5) * 1.5);
+  background: var(--color-primary);
+  color: var(--color-surface);
+  border: none;
+  border-radius: calc(var(--radius-md) - 3px);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.oauth-error-action:hover {
+  background: var(--color-primary-hover);
+}
+
+.oauth-error-hint {
+  color: var(--color-danger-strong);
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+/* Page wrapper — stacks the in-page search/layout toolbar above the
+   3-pane email layout. The global header SearchBar is hidden on /emails
+   (see Layout.tsx) and rendered here instead so search + view-mode
+   controls live with the page they affect. */
+.emails-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.emails-page-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 14px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-canvas);
+}
+
+/* Compose sits at the far left; the search row flexes to fill the rest and
+   right-aligns its contents, so the view toggles + search box cluster at the
+   far right with the search box last. Drop the row's own background/border so
+   it blends into the toolbar instead of showing as a separate colored block. */
+.emails-page-toolbar .global-search-row {
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: auto;
+  justify-content: flex-end;
+  background: transparent;
+  border-bottom: none;
+}
+
+/* Keep the search box from expanding so it pins to the right rather than
+   stretching across the toolbar; and shrink its height with the rest. */
+.emails-page-toolbar .global-search-box {
+  flex: 0 1 280px;
+  height: 28px;
+  border: none;
+}
+
+.emails-page-toolbar .global-search-box input {
+  font-size: var(--text-md);
+}
+
+/* Shrink the view-layout toggles to match the slimmer toolbar. */
+.emails-page-toolbar .email-layout-btn {
+  width: 32px;
+  height: 28px;
+}
+
+.emails-page-toolbar .email-layout-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Scoped under .emails-page-toolbar so these win over the base .compose-btn
+   rule that's defined later in this file (equal specificity → source order
+   would otherwise let its margin-bottom push the button off-center). */
+.emails-page-toolbar .compose-btn--toolbar {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 150px;
+  /* Match the slim 28px search box / toggle height so the toolbar hugs its
+     controls instead of being stretched tall by the button's default padding. */
+  height: 28px;
+  padding: 0 18px;
+  margin: 0;
+  font-size: var(--text-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.emails-root > .main {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ================= MAIN (FIXED HEIGHT ISSUE) ================= */
+/* Use 100% (not 100vh) — Layout's .content already constrains us to
+   viewport-minus-header. 100vh here makes the panel taller than its
+   parent and pushes sticky footers (Load More) below the fold. */
+.main {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ================= EMAIL SIDEBAR =================
+   Renamed from `.sidebar` to `.email-sidebar` so it stops colliding
+   with the global `.sidebar` class in [Layout.css](../components/Layout.css).
+   Before the rename, the rules below leaked onto the app's left rail
+   whenever the Emails route mounted, breaking its width/padding. */
+.email-sidebar {
+  background: var(--color-canvas);
+  padding: var(--space-7);
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  min-width: 180px;
+  max-width: 360px;
+  overflow: hidden;
+}
+
+/* Narrow visible bar with a centered "grip pill" so users can tell at
+   a glance it's drag-resizable. The pill is subtle by default and
+   pops on hover — same convention VS Code / Notion / Figma use. */
+.email-sidebar-resizer,
+.email-list-resizer {
+  flex: 0 0 4px;
+  cursor: col-resize;
+  background: transparent;
+  border-left: 1px solid var(--color-border-soft);
+  border-right: 1px solid var(--color-border-soft);
+  position: relative;
+  transition: background 0.15s;
+}
+
+.email-sidebar-resizer::after,
+.email-list-resizer::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 2px;
+  height: 28px;
+  background: var(--color-text-muted);
+  border-radius: 1px;
+  opacity: 0.35;
+  transition:
+    opacity 0.15s,
+    height 0.15s;
+  pointer-events: none;
+}
+
+.email-sidebar-resizer:hover,
+.email-sidebar-resizer:active,
+.email-list-resizer:hover,
+.email-list-resizer:active {
+  background: var(--color-resizer-hover);
+}
+
+.email-sidebar-resizer:hover::after,
+.email-sidebar-resizer:active::after,
+.email-list-resizer:hover::after,
+.email-list-resizer:active::after {
+  opacity: 1;
+  height: 44px;
+}
+
+/* ================= BUTTONS ================= */
+.compose-btn {
+  /* Ghost button that tracks the themed surface so it matches the selected
+     page colors instead of the neutral primary (which read as gray). The
+     border + themed ink keep it legible against the mail background. */
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  padding: var(--space-5);
+  border-radius: calc(var(--radius-md) - 3px);
+  border: 1px solid var(--color-input-border);
+  cursor: pointer;
+  margin-bottom: var(--space-5);
+  font-weight: 600;
+}
+
+.compose-btn:hover {
+  background: var(--color-surface-hover);
+}
+
+/* Header row for the Accounts section: label on the left, "+" action
+   button on the right. Replaces the old full-width "Add more accounts"
+   button (which was disproportionately heavy for an action used 1-2
+   times in a user's lifetime). */
+.mail-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.mail-section-action {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: var(--text-lg);
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+.mail-section-action:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-text-muted);
+}
+
+/* ================= PROVIDER PICKER MODAL =================
+   Triggered by the single "Add more emails" button in [EmailSidebar](./EmailSidebar.tsx)
+   and rendered by [ProviderPicker](./ProviderPicker.tsx). Brand-colored badges
+   make Gmail/Outlook scannable without shipping bundled SVG logos. */
+
+.provider-picker-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.provider-picker-card {
+  background: var(--color-surface, var(--color-surface));
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgb(15, 23, 42, 0.2);
+  width: 100%;
+  /* Clamp to the viewport so the card never touches the edges on a phone.
+     32px = 16px outer padding (backdrop) × 2. */
+  max-width: min(440px, calc(100vw - 32px));
+  /* On a short phone (especially with the on-screen keyboard up), the form
+     mode can exceed viewport height — make the card itself scroll. */
+  max-height: calc(100vh - 32px);
+  max-height: calc(100svh - 32px);
+  overflow-y: auto;
+  padding: 20px 22px 22px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 480px) {
+  .provider-picker-card {
+    padding: 16px;
+    border-radius: 10px;
+  }
+
+  /* On a 360px screen the brand badge + name + "Coming soon" pill on one
+     row gets tight. Allow the row to wrap so nothing clips. */
+  .provider-option {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+}
+
+.provider-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.provider-picker-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-surface-deep);
+}
+
+.provider-picker-close {
+  background: transparent;
+  border: none;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--color-text-slate-light);
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.provider-picker-close:hover {
+  background: var(--color-surface-tint-cool);
+  color: var(--color-surface-deep);
+}
+
+.provider-picker-sub {
+  margin: 0 0 16px;
+  color: var(--color-text-slate-medium);
+  font-size: 13px;
+}
+
+.provider-picker-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.provider-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-surface-tint-slate);
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color 0.12s,
+    background 0.12s;
+}
+
+.provider-option:hover:not(:disabled) {
+  border-color: var(--color-primary-action);
+  background: var(--color-surface-soft);
+}
+
+.provider-option:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.provider-option-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.provider-option-name {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--color-surface-deep);
+}
+
+.provider-option-desc {
+  font-size: 12px;
+  color: var(--color-text-slate-light);
+}
+
+.provider-option-tag {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--color-surface-tint-cool);
+  color: var(--color-text-slate-light);
+}
+
+.provider-badge {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: var(--color-on-primary);
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.provider-badge-gmail {
+  background: var(--color-provider-gmail);
+}
+
+.provider-badge-outlook {
+  background: var(--color-provider-outlook);
+}
+
+.provider-badge-other {
+  background: var(--color-text-slate-medium);
+}
+
+/* "Other" inline form — second step inside the same modal card. */
+.provider-other-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.provider-other-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-slate-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.provider-other-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-input-border);
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.provider-other-input:focus {
+  border-color: var(--color-primary-action);
+  box-shadow: 0 0 0 3px rgb(37, 99, 235, 0.15);
+}
+
+.provider-other-input:disabled {
+  background: var(--color-surface-soft);
+  color: var(--color-text-slate-soft);
+}
+
+.provider-other-error {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--color-danger-soft-strong);
+  border: 1px solid var(--color-danger-border);
+  color: var(--color-danger-strong);
+  font-size: 13px;
+}
+
+.provider-other-redirect-note {
+  margin-top: 4px;
+  color: var(--color-danger);
+  font-size: 12px;
+  font-style: italic;
+}
+
+.provider-other-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* IMAP advanced server-settings disclosure + grid. */
+.provider-imap-advanced {
+  margin: 4px 0;
+}
+
+.provider-imap-advanced summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--color-text-muted);
+  user-select: none;
+}
+
+.provider-imap-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.provider-imap-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.provider-imap-grid input,
+.provider-imap-grid select {
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: 13px;
+}
+
+.provider-imap-ok {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--color-success-soft);
+  border: 1px solid var(--color-success);
+  color: var(--color-success-strong, var(--color-text-primary));
+  font-size: 13px;
+}
+
+.provider-other-back,
+.provider-other-submit {
+  padding: 9px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.provider-other-back {
+  background: var(--color-surface);
+  border-color: var(--color-input-border);
+  color: var(--color-text-slate-medium);
+}
+
+.provider-other-back:hover:not(:disabled) {
+  background: var(--color-surface-tint-cool);
+}
+
+.provider-other-submit {
+  background: var(--color-primary-action);
+  color: var(--color-on-primary);
+}
+
+.provider-other-submit:hover:not(:disabled) {
+  background: var(--color-primary-action-hover);
+}
+
+.provider-other-submit:disabled,
+.provider-other-back:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ================= FILTERS =================
+   Vertical navigation rail: Inbox / Sent / Attachments stacked as
+   rows in a single bordered container. */
+.mail-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 3px;
+  margin-top: var(--space-4);
+  /* Track the themeable canvas background (the sidebar it sits in) so this group
+     retints with custom themes instead of staying a fixed navy. The border + the
+     lighter active row keep the folder group legible against it. */
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.filter-btn {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: calc(var(--radius-md) - 3px);
+  border: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  text-align: left;
+  font-size: var(--text-md);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: 0.15s;
+}
+
+.account-filter-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-unread-count {
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+  color: var(--color-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+
+.account-filter.active .account-unread-count {
+  background: var(--color-text-primary);
+  color: var(--color-surface);
+}
+
+/* "All Accounts" filter pill — wrap the emoji + label so the unread-count
+   chip can sit flush on the right, mirroring the per-account row layout. */
+.filter-btn-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.filter-btn.active .account-unread-count {
+  background: var(--color-text-primary);
+  color: var(--color-surface);
+}
+
+/* Shared-inbox surface in the sidebar. The chip + soft purple bar are
+   the only differences from a personal mailbox — keeps the row scannable
+   when a user has both kinds. */
+.account-filter.shared {
+  border-left: 2px solid var(--color-accent-indigo);
+}
+.account-shared-chip {
+  background: var(--color-accent-indigo-pale);
+  color: var(--color-accent-indigo-darker);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  margin-left: 6px;
+  text-transform: uppercase;
+}
+
+/* Status badges for shared-inbox email rows. */
+.inbox-status-chip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin-right: 6px;
+}
+.inbox-status-chip.open {
+  background: var(--color-status-open-bg);
+  color: var(--color-status-open-text);
+}
+.inbox-status-chip.pending {
+  background: var(--color-status-pending-bg);
+  color: var(--color-status-pending-text);
+}
+.inbox-status-chip.closed {
+  background: var(--color-border);
+  color: var(--color-text-slate-mid);
+}
+
+/* Shared-inbox workflow controls (detail view). Single row of compact
+   fields, hidden entirely on personal mail. */
+.inbox-workflow-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 14px;
+  margin: 12px 0;
+  background: var(--color-surface-near-white);
+  border: 1px solid var(--color-accent-indigo-pale);
+  border-radius: 10px;
+}
+.inbox-workflow-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--color-text-slate-soft-deeper);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.inbox-workflow-field select {
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--color-surface-tint-steel);
+  background: white;
+  font-size: 13px;
+  color: var(--color-accent-indigo-darkest);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.inbox-workflow-assignee {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.inbox-workflow-pill {
+  background: var(--color-accent-indigo-pale);
+  color: var(--color-accent-indigo-darker);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.inbox-workflow-assign,
+.inbox-workflow-unassign {
+  background: var(--color-accent-indigo);
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.inbox-workflow-unassign {
+  background: white;
+  color: var(--color-text-slate-deep);
+  border: 1px solid var(--color-surface-tint-steel);
+}
+.inbox-workflow-assign:disabled,
+.inbox-workflow-unassign:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.inbox-workflow-error {
+  color: var(--color-danger-vivid);
+  font-size: 12px;
+}
+
+/* Hover */
+.filter-btn:hover:not(.active) {
+  background: var(--color-surface-hover);
+}
+
+/* ACTIVE */
+.filter-btn.active {
+  background: var(--color-surface);
+  color: var(--color-text-black);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(15, 23, 42, 0.08);
+}
+
+.account-filter {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border-radius: calc(var(--radius-md) - 3px);
+  background: transparent;
+  border: none;
+  color: var(--color-text-primary);
+  font-size: var(--text-md);
+  transition: 0.15s;
+  overflow: hidden;
+}
+
+.account-filter:hover:not(.active) {
+  background: var(--color-surface-hover);
+}
+
+.account-filter.active {
+  background: var(--color-surface);
+  color: var(--color-text-black);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(15, 23, 42, 0.08);
+}
+
+.account-filter-main {
+  min-width: 0;
+  flex: 1;
+  align-self: stretch;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  text-align: left;
+}
+
+.account-icon-btn {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  margin-right: var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font-size: var(--text-md);
+  line-height: 1;
+}
+
+.account-icon-btn:hover:not(:disabled) {
+  background: var(--color-overlay-strong);
+  border-color: var(--color-border-muted);
+}
+
+.account-icon-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.account-edit-row {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  padding: var(--space-2) var(--space-1) var(--space-2) var(--space-5);
+}
+
+.account-name-input {
+  min-width: 0;
+  flex: 1;
+  height: 30px;
+  border: 1px solid var(--color-input-border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0 8px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+}
+
+.account-rename-error {
+  flex: 1 0 100%;
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+  line-height: 1.2;
+  padding-left: 2px;
+}
+
+/* ================= EMAIL LIST (MIDDLE PANEL) ================= */
+.email-list {
+  width: 360px;
+  /* Match [.email-detail](./emails.css) so list + open-email read as one
+     surface; the divider between them is the border-right only. */
+  background: var(--color-canvas);
+  border-right: 1px solid var(--color-border);
+  /* `scroll` (not `auto`) so the scrollbar gutter is always reserved
+     and the thumb stays visible whether or not the user is actively
+     scrolling. Gives a persistent visual cue of list length / position. */
+  overflow-y: scroll;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  /* Fill the parent's height (Layout's .content already constrains us
+     to viewport-minus-header). With dense 30px rows the panel fits
+     ~20-25 emails on a 1080p laptop without needing a fixed height. */
+  height: 100%;
+  /* Scrollbar styling (scrollbar-width/color + the ::-webkit-scrollbar rules)
+     lives in the consolidated "SCROLLBAR" section lower in this file, which
+     fully superseded the earlier declarations that used to sit here. */
+}
+
+.mobile-mail-topbar,
+.mobile-mail-label,
+.mobile-email-row,
+.mobile-compose-fab,
+.mobile-mail-bottom-nav {
+  display: none;
+}
+
+/* ================= EMAIL ITEM ================= */
+.email-item {
+  min-height: 30px;
+  padding: 0 7px;
+  border-bottom: 1px solid var(--color-overlay-border);
+  cursor: pointer;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* Row palette tuned against the new lightsteelblue list background:
+   - Read row (no class):  inherits the list bg (lightsteelblue)
+   - Unread row:           white — pops sharply against the steel-blue base
+   - Hover on read:        a notch lighter than steel-blue so the hover
+                           reads even on the darker surface
+   - Hover on unread:      slate-50, the familiar near-white hover state
+   - Active (selected):    pale primary panel, distinct from BOTH the steel-
+                           blue base AND the white unread row, with an
+                           accented left bar for confirmation. */
+.email-item:hover {
+  background: var(--color-surface-cool-blue);
+}
+
+.email-item.unread {
+  background: var(--color-surface);
+}
+
+.email-item.unread:hover {
+  background: var(--color-surface-tint-cool);
+}
+
+.email-item.active,
+.email-item.unread.active {
+  background: var(--color-primary-panel);
+  box-shadow: inset 3px 0 0 var(--color-primary);
+}
+
+.email-item.active:hover,
+.email-item.unread.active:hover {
+  background: var(--color-surface-cool-blue-light);
+}
+
+/* Top row */
+.email-top {
+  display: flex;
+  /* Pack from the left so the checkbox/envelope always hugs the row start.
+     `space-between` used to strand the leading unread-dot at the far left and
+     shove the toggle to the far right whenever the middle (sender/subject)
+     collapsed in a narrow column, leaving a big empty gap before the checkbox.
+     The meta (time) is pinned right on its own via margin-left:auto below. */
+  justify-content: flex-start;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  width: 100%;
+}
+
+/* Time */
+.email-time {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.email-row-meta {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  /* Pin the time to the right edge now that the row packs from the left. */
+  margin-left: auto;
+}
+
+/* Per-row quick actions (Gmail-style): hidden until the row is hovered, where
+   they take the timestamp's place at the right edge. */
+.email-row-actions {
+  display: none;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-1, 4px);
+  margin-left: auto;
+}
+
+.email-item:hover .email-row-meta {
+  display: none;
+}
+
+.email-item:hover .email-row-actions {
+  display: inline-flex;
+}
+
+.email-row-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm, 6px);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.email-row-action:hover {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 16%, transparent);
+}
+
+/* Tooltips are provided globally (see the `[data-tooltip]` utility in
+   index.css). Row actions hug the list's right edge, so they opt into the
+   right-anchored variant via `data-tooltip-align="right"`. */
+
+/* Subject-only row. Sender deliberately omitted — folder context already
+   tells the user who they're talking to. Keep this single span behaving
+   well in both the narrow split-view column and the wide list-view. */
+.email-primary {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  font-size: var(--text-md);
+  overflow: hidden;
+}
+
+.email-list-subject {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* Always bold — unread vs read is distinguished by color, not weight.
+     Color matches the <h2> subject inside the opened email
+     ([EmailDetail.tsx](./EmailDetail.tsx)) for visual continuity when
+     the user clicks a row and the same text appears in the right pane. */
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+/* Read rows fade the subject to muted grey so unread still pops. */
+.email-item.read .email-list-subject {
+  color: var(--color-text-muted);
+}
+
+.main.email-list-view .email-list {
+  width: auto;
+  flex: 1;
+  border-right: none;
+}
+
+.main.email-list-view .email-item {
+  /* Compact-but-readable rows: tall enough to hold the bold sender +
+     subject pair without squeezing, but tight enough to show ~20 emails
+     per typical viewport. Halfway between the original 30px density
+     and the personal-home preview row. */
+  min-height: 34px;
+  align-items: stretch;
+  padding: 4px 10px;
+}
+
+/* ================= LIST-VIEW BULK SELECT =================
+   Only rendered when `.main.email-list-view` is active (Emails.tsx passes
+   `isListView` based on the layout toggle). Lives at the top of the list
+   so the master checkbox + selected-count chip stay visible while the
+   user scrolls and clicks rows. */
+.email-bulk-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--color-overlay-border);
+  background: var(--color-pane);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+/* Inbox/Sent tabs at the start of the bulk bar (org/platform inbox). A right
+   divider separates them from the bulk-select controls. */
+/* Folder tabs: one segmented control rather than a row of loose chips.
+   The group is the raised surface and the selected tab is the only filled
+   thing in it, so the current folder reads at a glance instead of competing
+   with four outlined neighbours.
+
+   Scoped to `.email-folder-tabs` on purpose: these buttons share
+   `.email-bulk-action` with the bulk-action toolbar (archive, delete, the
+   icon-only variants), and restyling that class outright would drag those
+   along with it. */
+.email-folder-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: 10px;
+  padding: 3px;
+  border-radius: calc(var(--radius-md, 8px) + 2px);
+  background: var(--color-surface-soft, rgb(148 163 184 / 0.1));
+  border: 1px solid var(--color-overlay-border);
+}
+
+/* Strip the chip chrome: inside the group, separation comes from the selected
+   tab's fill, not from a border on every button. */
+.email-folder-tabs .email-bulk-action {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: var(--radius-md, 8px);
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.email-folder-tabs .email-bulk-action:hover:not(:disabled):not(.is-active) {
+  color: var(--color-text-primary);
+  background: var(--color-surface-hover, rgb(148 163 184 / 0.12));
+  border-color: transparent;
+}
+
+/* The selected tab: a raised pill on the group's surface. Deliberately not the
+   primary accent fill the loose chips used — at tab size that read as a call to
+   action rather than "you are here". */
+.email-folder-tabs .email-bulk-action.is-active,
+.email-folder-tabs .email-bulk-action.is-active:hover:not(:disabled) {
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border-color: var(--color-overlay-border);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.12);
+}
+
+.email-folder-tabs .email-bulk-action:focus-visible {
+  outline: 2px solid var(--color-primary-panel-border);
+  outline-offset: -1px;
+}
+
+.email-bulk-master {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+/* Gmail-style select control: checkbox + caret that opens a subset menu. */
+.email-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.email-select-caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  padding: 2px;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.email-select-caret:hover {
+  background: var(--color-overlay-hover, var(--color-surface-hover));
+  color: var(--color-text-primary);
+}
+
+.email-select-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 130px;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border, var(--color-overlay-border));
+  border-radius: var(--radius-md, 8px);
+  box-shadow:
+    0 10px 25px rgb(0, 0, 0, 0.12),
+    0 4px 6px rgb(0, 0, 0, 0.06);
+  z-index: 20;
+}
+
+.email-select-item {
+  border: none;
+  background: none;
+  text-align: left;
+  padding: 8px 12px;
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  border-radius: var(--radius-sm, 6px);
+}
+
+.email-select-item:hover {
+  background: var(--color-overlay-hover, var(--color-surface-hover));
+}
+
+.email-bulk-count {
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.email-bulk-clear {
+  background: none;
+  border: none;
+  color: var(--color-primary);
+  font-weight: 700;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  margin-left: auto;
+}
+
+.email-bulk-clear:hover:not(:disabled) {
+  background: var(--color-primary-panel);
+}
+
+.email-bulk-action {
+  border: 1px solid var(--color-border, var(--color-input-border));
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+}
+
+.email-bulk-action:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: var(--color-primary-panel);
+}
+
+.email-bulk-action--danger:hover:not(:disabled) {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+
+/* Inline icon + label (e.g. the GitHub PRs folder chip): keeps the glyph
+   vertically centered with its text. */
+.email-chip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Icon-only bulk actions (Gmail-style): square, borderless, tinted on hover. */
+.email-bulk-action--icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.email-bulk-action--icon:hover:not(:disabled) {
+  border-color: transparent;
+  color: var(--color-primary);
+  /* A tint of the accent stays visible on any surface, including custom
+     themes where --color-surface-hover barely differs from the bar. */
+  background: color-mix(in srgb, var(--color-primary) 16%, transparent);
+}
+
+.email-bulk-action--danger.email-bulk-action--icon:hover:not(:disabled) {
+  border-color: transparent;
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+
+.email-bulk-action.is-active {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.email-bulk-action.is-active:hover:not(:disabled) {
+  background: var(--color-primary-hover, var(--color-primary-action-hover));
+  color: var(--color-surface);
+}
+
+.email-bulk-empty {
+  padding: 16px;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* "Soon" pill on Gmail-style category folder buttons (Important, Updates,
+   etc.). Sits on the right of the filter-btn label since `.filter-btn` is
+   already a flex row. */
+.filter-soon-pill {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Placeholder shown in the list area when the user selects one of the
+   stub folders. Mirrors the look of `.tasks-empty` and `.notes-empty`. */
+.email-folder-placeholder {
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px;
+  padding: 24px;
+  border: 1px dashed var(--color-input-border);
+  border-radius: var(--radius-md);
+  /* Track the themeable mail surface so the empty-state panel follows the
+     selected/custom theme instead of a fixed translucent white (which read as a
+     flat gray box on dark themes). */
+  background: var(--color-pane);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.email-folder-placeholder-icon {
+  font-size: 32px;
+  line-height: 1;
+}
+
+.email-folder-placeholder strong {
+  color: var(--color-text-primary);
+  font-size: var(--text-md);
+}
+
+.email-folder-placeholder span {
+  max-width: 320px;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+/* CTA inside the no-accounts empty state. Matches the Compose button's
+   themed-surface ghost look so the "connect a mailbox" action reads as the
+   obvious next step while following the selected page colors. */
+.email-empty-add-account {
+  margin-top: 8px;
+  padding: var(--space-5) calc(var(--space-5) * 1.5);
+  /* Ghost style matching the themed surface (see .compose-btn) so the CTA
+     follows the selected page colors rather than the neutral primary. */
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-input-border);
+  border-radius: calc(var(--radius-md) - 3px);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.email-empty-add-account:hover {
+  background: var(--color-surface-hover);
+}
+
+.email-bulk-action:disabled,
+.email-bulk-clear:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Inline toast shown next to the action buttons when the user clicks
+   Mark read / Delete without selecting any rows. Auto-dismisses after
+   ~2s via setTimeout in EmailList.tsx. */
+.email-bulk-toast {
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--color-warning-soft);
+  border: 1px solid var(--color-warning-soft-amber);
+  color: var(--color-warning);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  animation: email-bulk-toast-in 0.15s ease-out;
+}
+
+@keyframes email-bulk-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Unread indicator pinned to the leftmost edge of each row, sized so
+   the read/unread slot has the same width either way (otherwise the
+   gutter shifts when scrolling past read messages). Solid orange for
+   unread; transparent for read. Reference screenshot uses this same
+   "orange bullet on the left, envelope next to it" pattern. */
+/* Gmail-style row affordance: an envelope icon sits at the left of each
+   row by default; on row hover (or when the row is already checked) the
+   icon fades out and the checkbox fades in over the same 18×18 spot. The
+   two share absolute positioning inside `.email-row-toggle` so the row
+   layout never reflows between icon ↔ checkbox states. */
+.email-row-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-right: 2px;
+}
+
+.email-row-icon {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+
+.email-row-checkbox {
+  position: absolute;
+  inset: 0;
+  width: 14px;
+  height: 14px;
+  margin: auto;
+  opacity: 0;
+  cursor: pointer;
+  accent-color: var(--color-primary);
+  transition: opacity 0.12s;
+}
+
+/* Hover anywhere on the row reveals the checkbox + hides the icon. The
+   checked state keeps the checkbox visible even when the cursor moves
+   away, so selected rows stay obviously selected. */
+.email-item:hover .email-row-checkbox,
+.email-row-checkbox:checked {
+  opacity: 1;
+}
+
+.email-item:hover .email-row-icon,
+.email-row-toggle:has(.email-row-checkbox:checked) .email-row-icon {
+  opacity: 0;
+}
+
+.main.email-list-view .email-top {
+  align-items: center;
+  gap: 10px;
+}
+
+.main.email-list-view .email-primary {
+  text-align: left;
+  font-size: var(--text-sm);
+  gap: 10px;
+}
+
+.main.email-list-view .email-list-subject {
+  flex: 1;
+  font-size: var(--text-sm);
+}
+
+/* Sender column on the inbox list view. Bold + fixed-width, mirroring
+   the personal-home email card so the two surfaces feel consistent.
+   Only renders when `isListView` is true (the JSX in
+   [EmailList.tsx](./EmailList.tsx) gates it). Read rows fade the
+   sender to muted grey alongside the subject. */
+.email-list-sender {
+  flex: 0 0 auto;
+  min-width: 120px;
+  max-width: 170px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-text-primary);
+}
+
+.email-item.read .email-list-sender {
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.email-attachment-pin {
+  flex: 0 0 auto;
+  color: var(--color-text-ink);
+  font-size: var(--text-md);
+  line-height: 1;
+}
+
+/* ================= EMAIL DETAIL (RIGHT PANEL) ================= */
+.email-detail {
+  flex: 1;
+  /* Tight top padding so the Back/Reply header sits near the top instead of
+     under a band of dead space; sides + bottom keep the reading margin. */
+  padding: var(--space-4) var(--space-9) var(--space-9);
+  overflow-y: auto;
+  background: var(--color-canvas);
+  position: relative;
+  /* Override #root's inherited `text-align: center` so subject, sender
+     meta, and body all flow left like a normal email reader. */
+  text-align: left;
+}
+
+/* The pane is focused programmatically on open (tabIndex=-1, not tab-reachable)
+   so the first scroll/arrow lands here — it's a scroll region, not a control, so
+   no focus ring. */
+.email-detail:focus {
+  outline: none;
+}
+
+/* Files (attachments) view: its folder/attachment bar replaces the list header
+   bar, so it must sit flush at the top of the pane — the reading padding would
+   otherwise drop it a row lower and read as a jump when the view opens. */
+.email-detail.email-detail--files {
+  padding-top: 0;
+}
+
+.email-detail--files .email-bulk-bar {
+  /* Cancel the pane's side padding so the bar spans edge to edge like the
+     list header it stands in for; the reading margin resumes below it. */
+  margin: 0 calc(-1 * var(--space-9)) var(--space-4);
+}
+
+/* ================= NARROW (split-pane / small viewport) =================
+   Stack list and detail into one column. Either is shown but never both,
+   driven by `showList` / `showDetail` in Emails.tsx. */
+.main.narrow .email-list {
+  width: auto;
+  flex: 1;
+  border-right: none;
+}
+
+/* Single header row: Back button on the left, the action cluster on the
+   right, everything on one line above the subject. */
+.email-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.email-detail-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.email-detail-back,
+.email-detail-delete,
+.email-detail-reply,
+.email-detail-forward {
+  height: 26px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-subtle);
+  transition: 0.15s;
+}
+
+.email-detail-back {
+  width: 26px;
+  padding: 0;
+}
+
+.email-detail-delete {
+  width: 26px;
+  padding: 0;
+  color: var(--color-danger);
+  font-size: var(--text-xl);
+}
+
+.email-detail-reply,
+.email-detail-forward {
+  /* Icon + text label, so these size to content rather than a square. */
+  width: auto;
+  padding: 0 10px;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--color-primary-action);
+}
+
+/* Kebab "more actions" menu, Gmail-style, anchored to the ✕. */
+.email-detail-more {
+  position: relative;
+  display: inline-flex;
+}
+
+.email-detail-more-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: var(--text-xl);
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-subtle);
+  transition: 0.15s;
+}
+
+.email-detail-more-btn:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
+.email-detail-more-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 8px);
+  box-shadow:
+    0 10px 25px rgb(0, 0, 0, 0.14),
+    0 4px 6px rgb(0, 0, 0, 0.07);
+  z-index: 20;
+}
+
+.email-detail-more-item {
+  border: none;
+  background: none;
+  text-align: left;
+  padding: 8px 12px;
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  border-radius: var(--radius-sm, 6px);
+}
+
+.email-detail-more-item:hover {
+  background: var(--color-surface-hover);
+}
+
+.email-detail-delete-icon,
+.email-detail-reply-icon,
+.email-detail-forward-icon {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.email-detail-back:hover {
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger-hover);
+}
+
+.email-detail-delete:hover:not(:disabled) {
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger-border);
+}
+
+.email-detail-reply:hover,
+.email-detail-forward:hover {
+  background: var(--color-primary-panel);
+  border-color: var(--color-primary-panel-border);
+  color: var(--color-primary-action-hover);
+}
+
+.email-detail-delete:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.email-reply-box {
+  margin: var(--space-7) 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-overlay-soft);
+}
+
+.email-reply-box textarea {
+  width: 100%;
+  min-height: 120px;
+  resize: vertical;
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+}
+
+/* Anchor for the absolutely-positioned suggestion menu below. */
+.email-reply-input {
+  position: relative;
+}
+
+/* Suggestion dropdown shared by the reply-box @mention picker and the compose
+   "To" contacts typeahead. Styling mirrors chat's .chat-mention-menu, but is
+   defined here because chat.css is only loaded on the Chat page — the emails
+   page must carry its own copy. Opens downward (below the field/caret). */
+.email-mention-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-pane);
+  box-shadow: var(--shadow-md, 0 8px 24px rgba(0, 0, 0, 0.18));
+}
+
+.email-mention-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  border-radius: var(--radius-sm, 6px);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--color-text-primary);
+}
+
+/* Avatar for each suggestion: a real photo (img) when known, else a generated
+   initial (span). Both share these box metrics. */
+.email-mention-avatar {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+img.email-mention-avatar {
+  object-fit: cover;
+}
+
+.email-mention-item.active,
+.email-mention-item:hover {
+  background: var(--color-surface-hover);
+}
+
+.email-mention-label {
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+
+.email-mention-email {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Cc chips gathered from reply-box @mentions. */
+.email-reply-cc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.email-reply-cc-label {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.email-reply-cc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 2px var(--space-3);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+}
+
+.email-reply-cc-remove {
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  font-size: 1rem;
+}
+
+.email-reply-cc-remove:hover {
+  color: var(--color-text-primary);
+}
+
+.email-forward-box {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.email-forward-to {
+  width: 100%;
+  height: 34px;
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  box-sizing: border-box;
+  font: inherit;
+}
+
+.email-forward-subject {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.email-reply-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.email-reply-send,
+.email-reply-cancel {
+  height: 30px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-input-border);
+  cursor: pointer;
+  font: inherit;
+}
+
+.email-reply-send {
+  background: var(--color-primary-action);
+  border-color: var(--color-primary-action);
+  color: var(--color-surface);
+}
+
+.email-reply-send:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.email-reply-cancel {
+  background: var(--color-surface);
+  color: var(--color-text-slate);
+}
+
+/* ================= EMAIL HEADER (Gmail/Proton-style) ================= */
+/* Big readable subject sits above the sender row. */
+/* Back button on the left, above the subject — returns to the list (same
+   action as the ✕ in the top-right cluster, but a familiar left-aligned
+   affordance). */
+.email-detail-back-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 4px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.email-detail-back-top:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-primary);
+}
+
+.email-detail-back-top-icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.email-detail-subject {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0 0 var(--space-5);
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+/* Sender header row: colored initial avatar, name + email, recipient
+   line, and the date pushed to the right. Mirrors Gmail's open-email
+   header so users get a familiar reading layout. */
+.email-meta-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border-soft);
+  margin-bottom: var(--space-5);
+}
+
+.email-meta-avatar {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface-warm-tan);
+  color: var(--color-on-primary);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+  user-select: none;
+}
+
+.email-meta-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.email-meta-from {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.email-meta-name {
+  font-weight: 600;
+  color: var(--color-text-primary);
+  font-size: var(--text-lg);
+  overflow-wrap: anywhere;
+}
+
+.email-meta-email {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.email-meta-to {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+.email-meta-time {
+  flex: 0 0 auto;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  padding-top: 4px;
+}
+
+/* BODY
+   Plain-text emails are shown with `pre-wrap`; without a size/width cap they
+   inherit the large base font and run the full pane width, reading oversized
+   and airy. Cap the measure for readability and use the app's type scale.
+   HTML emails render inside `.email-html-frame` (a sandboxed iframe) instead —
+   see the override below that lifts the text-only width cap for them. */
+.email-body {
+  margin-top: var(--space-5);
+  max-width: 680px;
+  font-size: var(--text-lg);
+  line-height: 1.6;
+  color: var(--color-text-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* HTML emails carry their own layout (often fixed-width tables); the 680px
+   reading measure meant for plain text would crush them, so relax it and let
+   the sandboxed frame take the full pane width. */
+.email-body:has(.email-html-frame) {
+  max-width: none;
+  white-space: normal;
+}
+
+.email-html-frame {
+  display: block;
+  width: 100%;
+  border: none;
+  /* Match the frame document's own white canvas (see FRAME_CSS in
+     EmailBody.tsx) so there's no themed flash before the srcdoc paints.
+     HTML emails are authored for white — never theme this. */
+  background: #ffffff;
+  border-radius: 8px;
+}
+
+.email-body a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.email-body-loading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+  padding: var(--space-5) 0;
+}
+
+.email-body-error {
+  color: var(--color-danger);
+  font-size: var(--text-lg);
+  padding: var(--space-5) 0;
+}
+
+.email-body-reconnect {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.email-reconnect-btn {
+  height: 30px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-primary-action);
+  background: var(--color-primary-action);
+  color: var(--color-surface);
+  cursor: pointer;
+  font: inherit;
+}
+
+.email-reconnect-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.email-reconnect-error {
+  color: var(--color-danger);
+  font-size: var(--text-md);
+}
+
+.email-attachments {
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-panel-border);
+}
+
+.email-attachments-title {
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-3);
+}
+
+.email-attachment {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-2);
+  border: 1px solid var(--color-panel-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-overlay-soft);
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.email-attachment:hover {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary-border);
+}
+
+.email-attachment-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.email-attachment-size {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--color-border-muted);
+  border-top-color: var(--color-primary-action);
+  border-radius: 50%;
+  animation: email-spin 0.8s linear infinite;
+  display: inline-block;
+}
+
+@keyframes email-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ================= SCROLLBAR ================= */
+/* Wider scrollbar on the inbox list so the thumb visibly shrinks as
+   more emails get appended via load-more — gives users a clear cue
+   that pagination did add rows even when the viewport is full. */
+.email-list::-webkit-scrollbar {
+  width: 12px;
+}
+
+.email-detail::-webkit-scrollbar {
+  width: 6px;
+}
+
+.email-list::-webkit-scrollbar-track {
+  background: var(--color-canvas);
+}
+
+.email-list::-webkit-scrollbar-thumb,
+.email-detail::-webkit-scrollbar-thumb {
+  background: var(--color-border-muted);
+  border-radius: var(--radius-sm);
+}
+
+.email-list::-webkit-scrollbar-thumb {
+  border: 2px solid var(--color-canvas);
+  background-clip: padding-box;
+  min-height: 40px;
+}
+
+.email-list::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+  background-clip: padding-box;
+  border: 2px solid var(--color-canvas);
+}
+
+/* Firefox + modern browsers. `thin` is the smallest non-auto value
+   that's still wider than the previous 6px webkit thumb. */
+.email-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-muted) var(--color-canvas);
+}
+
+@media (max-width: 700px) {
+  .main {
+    background: var(--color-surface-cool-blue-mid);
+  }
+
+  .main .email-sidebar,
+  .main .email-sidebar-resizer,
+  .main .email-list-resizer {
+    display: none;
+  }
+
+  .main.narrow .email-list,
+  .main.email-list-view .email-list,
+  .email-list {
+    width: 100%;
+    flex: 1;
+    border-right: none;
+    background: var(--color-surface);
+    padding: 10px 12px 76px;
+    gap: 0;
+    box-sizing: border-box;
+  }
+
+  .mobile-mail-topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 42px;
+    margin: 2px 0 12px;
+    padding: 0 10px;
+    border-radius: 22px;
+    /* Themeable soft surface so it tracks the active theme (was the
+       non-themeable cool-faint navy). Matches the .sidebar change. */
+    background: var(--color-surface-soft);
+    color: var(--color-text-cool-foggy);
+  }
+
+  .mobile-mail-menu {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .mobile-mail-topbar input {
+    min-width: 0;
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--color-text-primary);
+    font-size: 14px;
+  }
+
+  .mobile-mail-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-primary-action);
+    color: var(--color-on-primary);
+    font-weight: 800;
+    font-size: 13px;
+    box-shadow: inset 0 0 0 2px var(--color-surface);
+  }
+
+  .mobile-mail-label {
+    display: block;
+    margin: 0 0 8px;
+    color: var(--color-text-slate-mid);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .email-item,
+  .main.email-list-view .email-item {
+    min-height: 0;
+    align-items: stretch;
+    justify-content: flex-start;
+    /* Tightened from 8px → 4px so ~14 rows fit on a 640px phone screen
+       instead of ~9; subject + sender are still legible on 13px font. */
+    padding: 4px 0;
+    border-bottom: none;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .email-item:hover,
+  .email-item.unread,
+  .email-item.unread:hover,
+  .email-item.active,
+  .email-item.unread.active,
+  .email-item.active:hover,
+  .email-item.unread.active:hover {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .email-top {
+    display: none;
+  }
+
+  .mobile-email-row {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) 20px;
+    gap: 8px;
+    width: 100%;
+    align-items: center;
+  }
+
+  .mobile-email-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-surface-warm-tan);
+    color: var(--color-on-primary);
+    font-weight: 800;
+    font-size: 11px;
+    overflow: hidden;
+  }
+
+  .mobile-email-content {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .mobile-email-sender-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .mobile-email-sender,
+  .mobile-email-subject {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-text-primary);
+    font-size: 13px;
+    line-height: 1.2;
+  }
+
+  .mobile-email-sender {
+    font-weight: 800;
+  }
+
+  .mobile-email-subject {
+    font-weight: 700;
+  }
+
+  .mobile-email-time {
+    flex: 0 0 auto;
+    color: var(--color-text-slate-mid);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .mobile-email-preview {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--color-text-slate-mid);
+    font-size: 12px;
+    line-height: 1.25;
+  }
+
+  .mobile-email-attachment {
+    align-self: flex-start;
+    margin-top: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 180px;
+    border: 1px solid var(--color-border-muted);
+    border-radius: 999px;
+    padding: 3px 8px;
+    color: var(--color-text-slate-mid);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .mobile-email-attachment span {
+    color: var(--color-danger);
+    font-size: 10px;
+  }
+
+  .mobile-email-star {
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .load-more-wrap {
+    margin: 12px 0;
+  }
+
+  .mobile-compose-fab {
+    position: sticky;
+    bottom: 58px;
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-end;
+    border: none;
+    border-radius: 18px;
+    background: var(--color-surface-cool-blue-mist);
+    color: var(--color-surface-deep);
+    padding: 13px 18px;
+    font-weight: 800;
+    box-shadow: 0 10px 20px rgb(15, 23, 42, 0.12);
+    cursor: pointer;
+    z-index: 3;
+  }
+
+  .mobile-mail-bottom-nav {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    height: 48px;
+    margin: 10px -12px -76px;
+    background: var(--color-surface);
+    color: var(--color-text-cool-foggy-mid);
+    border-top: 1px solid var(--color-divider-cool-soft);
+    z-index: 2;
+  }
+
+  .mobile-mail-bottom-nav span {
+    width: 42px;
+    height: 28px;
+    border-radius: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+  }
+
+  .mobile-mail-bottom-nav .active {
+    background: var(--color-surface-cool-blue-pale);
+    color: var(--color-surface-deep);
+  }
+}
+
+/* Reply / forward compose attachments (standard mailbox, not E2E). */
+.email-compose-attach {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 6px 0;
+}
+.email-compose-attach-btn {
+  align-self: flex-start;
+  background: transparent;
+  border: 1px solid var(--color-input-border, #ccc);
+  border-radius: var(--radius-sm, 5px);
+  padding: 5px 10px;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-sm, 13px);
+  color: var(--color-text-primary);
+}
+.email-compose-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.email-compose-attachment {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  background: var(--color-surface-soft, #f3f4f6);
+  border-radius: var(--radius-sm, 4px);
+  padding: 3px 8px;
+  max-width: 100%;
+}
+.email-compose-attachment-remove {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--color-text-muted, #6b7280);
+  font: inherit;
+  line-height: 1;
+}
+
+/* Provider connect modals (Outlook / IMAP) live in their own component
+   stylesheets. */

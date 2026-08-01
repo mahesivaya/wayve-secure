@@ -1,0 +1,347 @@
+.organization-admin-section-header p {
+  margin: 5px 0 0;
+}
+
+.organization-admin-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-items: end;
+  gap: 12px;
+
+  button {
+    min-height: 38px;
+    padding: 0 14px;
+  }
+}
+
+/* Step-2 banner naming the inbox the code went to. The create form is an
+   auto-fit column grid, so span every column to keep it on its own row. */
+.organization-admin-code-sent {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.organization-admin-created-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.organization-admin-created-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+
+  :is(strong, span) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  strong {
+    color: var(--color-text-primary);
+    font-size: var(--text-md);
+  }
+
+  span {
+    color: var(--color-text-muted);
+    font-size: var(--text-md);
+  }
+}
+
+.organization-admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+
+  article {
+    min-height: 120px;
+    padding: 18px;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--color-primary-soft);
+      border-color: var(--color-primary-panel-border);
+      box-shadow:
+        inset 4px 0 0 var(--color-primary),
+        0 3px 10px rgb(15, 23, 42, 0.08);
+    }
+  }
+
+  h3 {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-size: var(--text-2xl);
+  }
+
+  p {
+    margin: 10px 0 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-md);
+    line-height: 1.45;
+  }
+}
+
+@media (max-width: 900px) {
+  .organization-admin-form {
+    grid-template-columns: 1fr;
+
+    button {
+      justify-self: start;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  Unified tile grid for OrganizationAdminHome — used by both the
+ *  role-specific consoles row and the workspace apps row. Mirrors the
+ *  marketing/enterprise `.marketing-features` look (responsive grid +
+ *  icon header + lift-on-hover) so the dashboard reads as one cohesive
+ *  card system instead of two visually distinct grids.
+ * ------------------------------------------------------------------ */
+
+/* Drop the ActivityDashboard's own max-width + padding when it lives inside
+   the org-admin home, so the 2x2 status grid above lines up with the
+   Organization consoles panel below. With matching outer width and the
+   same 16px gap, each status card spans exactly two console tiles + gap. */
+.organization-admin-home .dashboard {
+  max-width: none;
+  padding: 0;
+}
+
+/* Console tiles sit directly on the page — strip the bordered .u-panel box
+   (border + background) and its padding/margin so there's no framing line and
+   no empty second block below the tiles. Matches the platform admin home. */
+.organization-admin-home .organization-admin-panel {
+  border: none;
+  background: transparent;
+  padding: 0;
+  margin-bottom: 0;
+}
+
+/* AI ask-box — the landing surface for an org member, above the tiles. The
+   platform home does the same thing with inline styles; this is the same
+   arrangement expressed in CSS. The fixed height keeps the tiles visible
+   below it instead of pushing them off the fold. */
+.organization-admin-home .org-ai-panel {
+  margin-bottom: 20px;
+}
+
+.org-ai-chat {
+  height: 560px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+/* Shorter viewports: don't let a 560px box eat the whole screen. */
+@media (max-height: 800px) {
+  .org-ai-chat {
+    height: 420px;
+  }
+}
+
+.org-home-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+  .org-home-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .org-home-tiles {
+    grid-template-columns: 1fr;
+  }
+}
+
+.org-home-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+  outline: none;
+}
+
+.org-home-tile:hover,
+.org-home-tile:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgb(13, 27, 42, 0.08);
+  border-color: var(--color-primary-action);
+}
+
+.org-home-tile-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--color-surface-tint-blue, var(--color-surface-tint));
+  color: var(--color-accent-blue-vivid, var(--color-primary-action));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.org-home-tile-title {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.org-home-tile-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.organization-add-account-form {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.organization-add-account-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.organization-add-account-fields button {
+  min-height: 38px;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .organization-add-account-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .organization-add-account-fields button {
+    justify-self: start;
+  }
+}
+
+.organization-member-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.organization-member-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.organization-member-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.organization-member-identity strong {
+  font-size: 14px;
+  color: var(--color-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.organization-member-identity span {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.organization-member-role {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-surface-tint);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.organization-admin-empty {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+  background: var(--color-surface-tint);
+  border-radius: var(--radius-sm);
+}
+
+.organization-admin-error {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--color-danger-strong);
+  background: var(--color-danger-soft);
+  border: 1px solid var(--color-danger-border);
+  border-radius: var(--radius-sm);
+}
+
+/* Live stat figures inside an org-owner console tile. */
+.org-home-tile-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-top: 4px;
+}
+.org-home-tile-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.org-home-tile-stat-value {
+  font-size: var(--text-xl, 1.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.org-home-tile-stat-label {
+  font-size: var(--text-xs, 0.75rem);
+  color: var(--color-text-muted);
+}

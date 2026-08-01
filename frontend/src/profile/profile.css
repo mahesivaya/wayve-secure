@@ -1,0 +1,820 @@
+/* Profile + Settings pages. Colors come from the shared theme tokens in
+   src/index.css so the page flips with the global dark-mode toggle
+   (data-theme="dark"). Button text that sits on a fixed-color brand fill
+   uses var(--color-on-primary) literal so it doesn't invert in dark mode. */
+
+.profile-page {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  background: var(--color-surface-soft);
+  padding: 32px 24px;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+}
+
+.profile-card,
+.settings-card {
+  width: 100%;
+  max-width: 560px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  box-shadow: var(--u-card-shadow, 0 1px 2px rgb(0, 0, 0, 0.03));
+}
+
+/* Inside the settings grid the cards should fill the grid cell, not cap
+   themselves at the old 560px single-card width. */
+.settings-stack .settings-card {
+  max-width: none;
+}
+
+.profile-title,
+.settings-title {
+  margin: 0 0 20px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.profile-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.profile-row label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.profile-row input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--color-input-border);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-lg);
+  outline: none;
+  transition: 0.15s;
+}
+
+.profile-row input:focus {
+  border-color: var(--color-primary-action);
+  box-shadow: 0 0 0 3px rgb(37, 99, 235, 0.15);
+}
+
+.profile-readonly {
+  padding: 10px 12px;
+  background: var(--color-surface-hover);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-lg);
+  color: var(--color-text-secondary);
+}
+
+.profile-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.profile-save {
+  padding: 9px 18px;
+  background: var(--color-primary-action);
+  color: var(--color-on-primary);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.profile-save:hover:not(:disabled) {
+  background: var(--color-primary-action-hover);
+}
+
+.profile-save:disabled {
+  background: var(--color-primary-action);
+  opacity: 0.55;
+  cursor: default;
+}
+
+.profile-status {
+  font-size: var(--text-sm);
+  color: var(--color-success-text, var(--color-success-text-emerald-soft));
+  background: var(--color-success-soft, var(--color-success-soft-mint));
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+}
+
+/* Error variant of the inline status pill (reuses .profile-status layout,
+   flips the success palette to danger). Used by the email-import card. */
+.profile-status-error {
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+
+/* Muted helper text under a settings-card title (email-import description). */
+.profile-hint {
+  margin: 0 0 16px;
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+.profile-loading {
+  margin-top: 60px;
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+}
+
+.profile-password-section {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.profile-section-title {
+  margin: 0 0 16px;
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.profile-cancel {
+  padding: 9px 16px;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.profile-cancel:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+}
+
+/* ================= SETTINGS ================= */
+.settings-page {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  background: var(--color-surface-soft);
+  padding: 32px;
+  box-sizing: border-box;
+}
+
+/* Centered vertical column of cards — full-pane background with the
+   stack capped at a comfortable reading width and horizontally centered,
+   so the page feels like a dedicated settings surface (not a single
+   floating card from the old layout, but not edge-to-edge either). */
+.settings-stack {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Desktop shell: the settings menu is a true left sidebar — full height, flush
+   against the page's left edge (it stands in for the main app sidebar, which is
+   hidden on the settings pages) — with the content scrolling beside it. */
+.settings-page--split {
+  display: flex;
+  align-items: stretch;
+  padding: 0;
+  overflow: hidden;
+}
+
+.settings-page--split .settings-side {
+  flex: 0 0 240px;
+  min-width: 0;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  padding: 16px 12px;
+  box-sizing: border-box;
+}
+
+/* Inside the rail the Account block is a flat menu, not a floating card. */
+.settings-page--split .settings-side .settings-card {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  width: auto;
+  max-width: none;
+}
+
+/* The content pane owns the scroll; the rail stays put. */
+.settings-page--split .settings-content {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 24px 32px;
+  box-sizing: border-box;
+}
+
+/* No global box-sizing reset exists, so `width: 100%` + 24px padding renders
+   cards wider than their box; keep content cards inside their column. */
+.settings-page--split .settings-content .settings-card {
+  box-sizing: border-box;
+}
+
+/* The sidebar entry for the page you're on. */
+.settings-account-link.active {
+  background: var(--color-primary-soft);
+  font-weight: 600;
+}
+
+/* "Back to Home" leads the rail and reads as an exit, not a sibling page:
+   muted, with a hairline separating it from the real settings entries. */
+.settings-back-link {
+  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  margin-bottom: 4px;
+}
+
+.settings-page-title {
+  margin: 0 0 4px;
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  color: var(--color-text-primary);
+  text-align: center;
+}
+
+.settings-card-title {
+  margin: 0 0 16px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+/* Replaces the old .settings-usage-section wrapper now that each section is
+   its own card — the rows just need vertical separators inside the card. */
+.settings-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Account links (desktop shell): the ProfileMenu dropdown items surfaced as
+   flat rows on the Settings page. Full-width, icon + label, hover highlight. */
+.settings-account-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: var(--text-md);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.settings-account-link:hover {
+  background: var(--color-surface-hover);
+}
+
+.settings-account-link-icon {
+  width: 22px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.settings-account-link-chevron {
+  margin-left: auto;
+  color: var(--color-text-muted);
+}
+
+.settings-account-logout {
+  color: var(--color-danger, #dc2626);
+}
+
+.settings-appearance-panel {
+  padding: 4px 8px 8px 42px;
+}
+
+.settings-upgrade-blurb {
+  margin: 0 0 12px;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.settings-upgrade-btn {
+  align-self: flex-start;
+}
+
+/* Inline accounts list rendered directly under the "Connected Accounts"
+   row inside the Storage & Usage card. Slightly indented and grouped so
+   it visually reads as a sub-list of the row above. */
+.settings-accounts-inline {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0 4px 16px;
+}
+
+.settings-section-title {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.settings-account-icon {
+  font-size: var(--text-3xl);
+  flex-shrink: 0;
+}
+
+.settings-account-email {
+  flex: 1;
+  font-size: var(--text-lg);
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.settings-account-delete {
+  padding: 6px 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-danger-border);
+  color: var(--color-danger);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.settings-account-delete:hover {
+  background: var(--color-danger-soft);
+}
+
+.settings-billing-link {
+  padding: 6px 12px;
+  background: var(--color-primary-action);
+  border: 1px solid var(--color-primary-action);
+  color: var(--color-on-primary);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.settings-billing-link:hover {
+  background: var(--color-primary-action-hover);
+  border-color: var(--color-primary-action-hover);
+}
+
+.settings-danger {
+  border-color: var(--color-danger-border, #fecaca);
+  background: var(--color-danger-soft, #fef2f2);
+}
+
+.settings-danger-title {
+  color: var(--color-danger-strong, #991b1b);
+}
+
+.settings-danger-text {
+  margin: 8px 0 12px;
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+  line-height: 1.5;
+  max-width: 60ch;
+}
+
+.settings-danger-error {
+  margin: 0 0 12px;
+  font-size: var(--text-sm);
+  color: var(--color-danger-strong);
+}
+
+.settings-danger-btn {
+  padding: 8px 16px;
+  background: var(--color-danger-strong, #b91c1c);
+  color: #fff;
+  border: 1px solid var(--color-danger-strong, #b91c1c);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.settings-danger-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Compact single-row danger card: one line of text + the button inline.
+   Keep the horizontal padding equal to the other cards (24px) so the
+   button's right edge lines up with the rest of the page; only the
+   vertical padding is reduced to keep the row short. */
+.settings-danger-compact {
+  padding: 14px 24px;
+}
+
+.settings-danger-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.settings-danger-line {
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+}
+
+.settings-danger-compact .settings-danger-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.settings-danger-compact .settings-danger-error {
+  margin: 10px 0 0;
+}
+
+.settings-empty {
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+  padding: 24px 0;
+  text-align: center;
+}
+
+.settings-usage-section {
+  margin-bottom: 24px;
+  background: var(--color-surface-soft);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 8px 16px;
+}
+
+.settings-password-section {
+  margin-bottom: 24px;
+  background: var(--color-surface-soft);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+}
+
+.settings-usage-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.settings-usage-row:last-child {
+  border-bottom: none;
+}
+
+.settings-usage-row span {
+  font-size: var(--text-md);
+  color: var(--color-text-muted);
+}
+
+.settings-usage-row strong {
+  font-size: var(--text-lg);
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+/* Secondary qualifier under a settings row label ("This device only"). Block so
+   it starts a line flush with the label above rather than inheriting the
+   row's inline flow. */
+.settings-usage-row small {
+  display: block;
+  /* .settings-card centres its text, so a block child needs this to sit flush
+     under its label rather than appearing indented. */
+  text-align: left;
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  opacity: 0.8;
+}
+
+/* Right-hand controls inside a .settings-usage-row. Neutral chrome, so they
+   read as inline adjustments rather than the card's primary action. */
+.settings-select,
+.settings-secondary-btn {
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.settings-secondary-btn:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+}
+
+.settings-select:disabled,
+.settings-secondary-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Dark-mode success token override — index.css doesn't define a green
+   success token, so .profile-status would otherwise stay light-mode bright
+   green on the dark surface. Subtle dark green keeps it readable without
+   shouting. */
+:root[data-theme="dark"] .profile-status {
+  color: var(--color-success-bright);
+  background: rgb(16, 185, 129, 0.12);
+}
+
+/* Support card — list of the user's own tickets + entry into the modal. */
+.settings-support-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.settings-support-head .settings-card-title {
+  margin: 0;
+}
+
+.settings-support-empty {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+}
+
+.settings-link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-primary-action);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+}
+
+.settings-ticket-list {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 0;
+  display: grid;
+  gap: 6px;
+}
+
+.settings-ticket-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.settings-ticket-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.settings-ticket-subject {
+  font-weight: 600;
+  color: var(--color-text-primary);
+  font-size: 0.92rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-ticket-meta {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}
+
+.settings-ticket-status {
+  flex: 0 0 auto;
+  text-transform: capitalize;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.settings-ticket-status.status-open {
+  background: rgb(245, 158, 11, 0.12);
+  color: #b45309;
+  border-color: rgb(245, 158, 11, 0.25);
+}
+
+.settings-ticket-status.status-in_progress {
+  background: rgb(59, 130, 246, 0.12);
+  color: #1e40af;
+  border-color: rgb(59, 130, 246, 0.25);
+}
+
+.settings-ticket-status.status-resolved {
+  background: rgb(16, 185, 129, 0.12);
+  color: #047857;
+  border-color: rgb(16, 185, 129, 0.25);
+}
+
+.settings-ticket-status.status-closed {
+  background: rgb(107, 114, 128, 0.12);
+  color: #4b5563;
+  border-color: rgb(107, 114, 128, 0.25);
+}
+
+/* Transaction history — mirrors the ticket list layout. */
+.settings-txn-list {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 0;
+  display: grid;
+  gap: 6px;
+}
+
+.settings-txn-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.settings-txn-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.settings-txn-amount {
+  font-weight: 600;
+  color: var(--color-text-primary);
+  font-size: 0.92rem;
+}
+
+.settings-txn-meta {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}
+
+.settings-txn-status {
+  flex: 0 0 auto;
+  text-transform: capitalize;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: rgb(107, 114, 128, 0.12);
+  color: #4b5563;
+  border-color: rgb(107, 114, 128, 0.25);
+}
+
+.settings-txn-status.status-paid {
+  background: rgb(16, 185, 129, 0.12);
+  color: #047857;
+  border-color: rgb(16, 185, 129, 0.25);
+}
+
+.settings-txn-status.status-open {
+  background: rgb(245, 158, 11, 0.12);
+  color: #b45309;
+  border-color: rgb(245, 158, 11, 0.25);
+}
+
+.settings-txn-status.status-uncollectible,
+.settings-txn-status.status-void {
+  background: rgb(239, 68, 68, 0.12);
+  color: #b91c1c;
+  border-color: rgb(239, 68, 68, 0.25);
+}
+
+/* Reusable toggle switch (used in Settings → Privacy). Built on a hidden
+   checkbox so it's keyboard- and screen-reader-accessible. */
+.toggle-switch {
+  position: relative;
+  display: inline-flex;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.toggle-switch-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.toggle-switch-input:disabled {
+  cursor: default;
+}
+
+.toggle-switch-slider {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--color-input-border, #cbd5e1);
+  transition: background 0.15s ease;
+  pointer-events: none;
+}
+
+.toggle-switch-slider::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease;
+}
+
+.toggle-switch.on .toggle-switch-slider {
+  background: var(--color-primary-action);
+}
+
+.toggle-switch.on .toggle-switch-slider::before {
+  transform: translateX(20px);
+}
+
+/* The ticket row is a button now — it opens the report read-only. Reset the
+   button chrome so it still reads as the row it replaced, and keep the text
+   left-aligned (a button centres by default). */
+.settings-ticket-row--open {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.settings-ticket-row--open:hover {
+  border-color: var(--color-primary-action);
+  background: var(--color-surface-hover, var(--color-surface));
+}
+
+.settings-ticket-row--open:focus-visible {
+  outline: 2px solid var(--color-primary-panel-border);
+  outline-offset: 1px;
+}
